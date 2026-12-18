@@ -1576,7 +1576,33 @@
     padding: 8px 0 6px;
   }
   .build-badge span { color: var(--accent); }
-  .api-diag {
+  .api-url-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .api-url-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .api-url-actions {
+    display: grid;
+    grid-template-columns: 1.5fr 0.8fr;
+    gap: 7px;
+  }
+  .api-url-hint {
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+    .api-diag {
     margin-top: 9px;
     padding: 9px 11px;
     border-radius: 10px;
@@ -1641,7 +1667,7 @@
       </div>
       <div class="brand-text">
         <div class="brand-name">TEMP<span>SHIELD</span></div>
-        <div class="brand-sub" id="hdr-sub">v3.2 // ENCLAVE</div>
+        <div class="brand-sub" id="hdr-sub">v3.3 // ENCLAVE</div>
       </div>
     </div>
 
@@ -1864,6 +1890,18 @@
               <option value="0">Manual</option>
             </select>
           </div>
+          <div class="api-url-box">
+            <div class="api-url-label" data-i18n="apiUrlLabel">API / PROKSİ URL</div>
+            <input type="url" class="field" id="api-base-input" placeholder="https://api.mail.tm" autocapitalize="off" autocomplete="off" spellcheck="false" style="font-size:0.74rem;padding:9px 11px;">
+            <div class="api-url-actions">
+              <button class="btn btn-primary" style="padding:9px 10px;font-size:0.74rem;" onclick="saveApiBase()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-i18n="btnSaveApi">Saxla və yoxla</span>
+              </button>
+              <button class="btn btn-ghost" style="padding:9px 10px;font-size:0.74rem;" onclick="resetApiBase()" data-i18n="btnResetApi">Sıfırla</button>
+            </div>
+            <div class="api-url-hint" data-i18n="apiUrlHint">CORS bloku olarsa, bura öz Cloudflare Worker proksi linkinizi (https://...workers.dev) yapışdırın.</div>
+          </div>
           <button class="btn btn-ghost" style="width:100%;margin-top:10px;padding:10px;font-size:0.76rem;" onclick="pingApi()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
             <span data-i18n="btnPing">API Status & Ping Yoxla</span>
@@ -1982,7 +2020,7 @@
         </div>
 
         <div class="build-badge">
-          <span>TEMPSHIELD v3.2</span> · LOCAL VAULT · ZERO TRACKING · SINGLE&#8209;FILE BUILD
+          <span>TEMPSHIELD v3.3</span> · LOCAL VAULT · ZERO TRACKING · SINGLE&#8209;FILE BUILD
         </div>
       </section>
 
@@ -2108,6 +2146,12 @@
       optLiveApiDesc: 'Pulsuz real məktub qəbulu (fallback: Demo)',
       optPoll: 'Avto-skan intervalı',
       optPollDesc: 'Yeni məktubların yoxlanma tezliyi',
+      apiUrlLabel: 'API / PROKSİ URL',
+      btnSaveApi: 'Saxla və yoxla',
+      btnResetApi: 'Sıfırla',
+      apiUrlHint: 'CORS bloku olarsa, bura öz Cloudflare Worker proksi linkinizi (https://...workers.dev) yapışdırın.',
+      toastApiUrlErr: 'URL https:// ilə başlamalıdır',
+      toastApiReset: 'Standart api.mail.tm bərpa olundu',
       btnPing: 'API Status & Ping Yoxla',
       secIdentity: 'TEST PROFİL GENERATORU',
       btnRoll: 'Yenilə',
@@ -2211,6 +2255,12 @@
       optLiveApiDesc: 'Бесплатный прием реальных писем (резерв: Демо)',
       optPoll: 'Интервал автоскана',
       optPollDesc: 'Частота проверки новых сообщений',
+      apiUrlLabel: 'АДРЕС API / ПРОКСИ',
+      btnSaveApi: 'Сохранить и пинг',
+      btnResetApi: 'Сброс',
+      apiUrlHint: 'Если браузер блокирует CORS, вставьте сюда ссылку вашего Cloudflare Worker (https://...workers.dev).',
+      toastApiUrlErr: 'URL должен начинаться с https:// или http://',
+      toastApiReset: 'Возвращён стандартный api.mail.tm',
       btnPing: 'Проверить статус и пинг API',
       secIdentity: 'ГЕНЕРАТОР ТЕСТ-ПРОФИЛЯ',
       btnRoll: 'Обновить',
@@ -2270,7 +2320,7 @@
   };
 
   /* ==================== CONSTANTS & STATE ==================== */
-  const API_BASE = 'https://api.mail.tm';
+  const DEFAULT_API_BASE = 'https://api.mail.tm';
   const STORAGE_KEY = 'tempshield_v3_state';
   const DEMO_DOMAINS = ['shieldmail.dev', 'vaultnode.io', 'tempbox.az', 'nulltrace.net'];
   const TTL_DEFAULT = 600; // 10 minutes
@@ -2280,6 +2330,7 @@
     lang: 'az',
     theme: 'emerald',
     liveApi: true,
+    apiBase: DEFAULT_API_BASE,
     pollSec: 10,
     parallax: true,
     sound: true,
@@ -2872,12 +2923,34 @@
   }
 
   /* ==================== LIVE API (mail.tm) WITH FALLBACK ==================== */
-  async function apiFetch(path, opts = {}, timeoutMs = 6500) {
+  function normalizeApiBase(raw) {
+    const s = String(raw || '').trim().replace(/\/+$/, '');
+    if (/^https?:\/\/[^\s]+$/i.test(s)) return s;
+    return null;
+  }
+
+  function getApiBase() {
+    return normalizeApiBase(state.prefs.apiBase) || DEFAULT_API_BASE;
+  }
+
+  function getApiHost() {
+    try {
+      return new URL(getApiBase()).host;
+    } catch (e) {
+      return getApiBase();
+    }
+  }
+
+  async function apiFetch(path, opts = {}, timeoutMs = 7500) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     const t0 = performance.now();
+    const headers = Object.assign(
+      { Accept: 'application/ld+json, application/json' },
+      opts.headers || {}
+    );
     try {
-      const res = await fetch(API_BASE + path, { ...opts, signal: controller.signal });
+      const res = await fetch(getApiBase() + path, { ...opts, headers, mode: 'cors', signal: controller.signal });
       state.latencyMs = Math.round(performance.now() - t0);
       return res;
     } finally {
@@ -2887,7 +2960,7 @@
 
   function formatApiError(e) {
     if (!e) return 'UNKNOWN';
-    if (e.name === 'AbortError') return 'TIMEOUT (>6.5s)';
+    if (e.name === 'AbortError') return 'TIMEOUT (>7.5s)';
     if (String(e.message || '').startsWith('HTTP ')) return String(e.message);
     if (e.name === 'TypeError') {
       const p = window.location.protocol;
@@ -2908,9 +2981,27 @@
     try {
       const res = await apiFetch('/domains');
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      const list = Array.isArray(data) ? data : (data['hydra:member'] || []);
-      const active = list.filter(d => d.isActive !== false && !d.isPrivate).map(d => d.domain);
+      const rawText = await res.text();
+      let active = [];
+      const trimmed = rawText.trim();
+      if (trimmed.startsWith('<')) {
+        const xml = new DOMParser().parseFromString(trimmed, 'text/xml');
+        const items = Array.from(xml.getElementsByTagName('item'));
+        active = items.filter(it => {
+          const actEl = it.getElementsByTagName('isActive')[0];
+          const prvEl = it.getElementsByTagName('isPrivate')[0];
+          const actVal = actEl ? actEl.textContent.trim() : '1';
+          const prvVal = prvEl ? prvEl.textContent.trim() : '0';
+          return actVal !== '0' && actVal !== 'false' && prvVal !== '1' && prvVal !== 'true';
+        }).map(it => {
+          const domEl = it.getElementsByTagName('domain')[0];
+          return domEl ? domEl.textContent.trim() : '';
+        }).filter(Boolean);
+      } else {
+        const data = JSON.parse(rawText);
+        const list = Array.isArray(data) ? data : (data['hydra:member'] || []);
+        active = list.filter(d => d && d.isActive !== false && !d.isPrivate).map(d => d.domain).filter(Boolean);
+      }
       if (active.length) {
         state.domains = active;
         state.liveAvailable = true;
@@ -2955,8 +3046,19 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ address, password })
       });
-      if (cRes.status === 422) return { error: 'taken' };
-      if (!cRes.ok) return { error: 'http_' + cRes.status };
+      if (cRes.status === 422) {
+        state.lastApiDiag = 'HTTP 422 (ADDRESS TAKEN)';
+        return { error: 'taken' };
+      }
+      if (!cRes.ok) {
+        let extra = '';
+        try {
+          const ej = await cRes.json();
+          extra = ej['hydra:description'] || ej.message || ej.detail || '';
+        } catch (err) {}
+        state.lastApiDiag = 'HTTP ' + cRes.status + (extra ? ' (' + String(extra).slice(0, 28) + ')' : '');
+        return { error: 'http_' + cRes.status };
+      }
       const acc = await cRes.json();
 
       const tRes = await apiFetch('/token', {
@@ -2964,7 +3066,10 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ address, password })
       });
-      if (!tRes.ok) return { error: 'token' };
+      if (!tRes.ok) {
+        state.lastApiDiag = 'TOKEN HTTP ' + tRes.status;
+        return { error: 'token' };
+      }
       const tok = await tRes.json();
 
       return {
@@ -3164,7 +3269,11 @@
       renderInbox();
       renderLatestSlot();
     } catch (e) {
-      if (manual) showToast(t('toastApiFallback'), 'amber');
+      state.lastApiDiag = formatApiError(e);
+      if (manual) {
+        updateStatusUI();
+        showToast(`${t('toastApiFallback')} [${state.lastApiDiag}]`, 'amber');
+      }
     } finally {
       if (manual && icon) setTimeout(() => icon.classList.remove('spin'), 300);
     }
@@ -3328,7 +3437,7 @@
       const p = window.location.protocol;
       const isLocalFile = (p === 'content:' || p === 'file:');
       diagWrap.className = 'api-diag ' + (isLive ? 'ok' : 'warn');
-      diagLine.textContent = t('diagPrefix') + ': ' + (state.lastApiDiag || 'INIT') + ' • ' + p + '//';
+      diagLine.textContent = t('diagPrefix') + ': ' + (state.lastApiDiag || 'INIT') + ' • ' + getApiHost() + ' (' + p + '//)';
       if (isLocalFile && !isLive) {
         diagNote.style.display = 'block';
         diagNote.textContent = t('diagLocalNote');
@@ -3711,13 +3820,50 @@
     sfx('tap');
   }
 
-  async function pingApi() {
+  async function pingApi(autoUpgrade = true) {
     sfx('tap');
     setModeChip('connecting');
     const ok = await fetchDomains();
-    updateStatusUI();
-    if (ok) { sfx('copy'); showToast(`${t('toastApiOk')} (${state.latencyMs} ms)`); }
-    else { sfx('error'); showToast(`${t('toastApiFallback')} [${state.lastApiDiag}]`, 'amber'); }
+    if (ok) {
+      if (autoUpgrade && state.prefs.liveApi && (!state.activeAccount || state.activeAccount.mode !== 'live')) {
+        await generateNewAddress(null, null, true);
+      } else {
+        updateStatusUI();
+      }
+      sfx('copy');
+      showToast(`${t('toastApiOk')} • ${getApiHost()} (${state.latencyMs} ms)`);
+    } else {
+      updateStatusUI();
+      sfx('error');
+      showToast(`${t('toastApiFallback')} [${state.lastApiDiag}]`, 'amber');
+    }
+  }
+
+  async function saveApiBase() {
+    const inp = document.getElementById('api-base-input');
+    const norm = normalizeApiBase(inp ? inp.value : '');
+    if (!norm) {
+      sfx('error');
+      haptic([18, 25, 18]);
+      showToast(t('toastApiUrlErr'), 'amber');
+      return;
+    }
+    state.prefs.apiBase = norm;
+    state.prefs.liveApi = true;
+    document.getElementById('chk-live-api').checked = true;
+    if (inp) inp.value = norm;
+    saveState();
+    await pingApi(true);
+  }
+
+  async function resetApiBase() {
+    state.prefs.apiBase = DEFAULT_API_BASE;
+    const inp = document.getElementById('api-base-input');
+    if (inp) inp.value = DEFAULT_API_BASE;
+    saveState();
+    sfx('tap');
+    showToast(t('toastApiReset'));
+    await pingApi(true);
   }
 
   /* Identity Generator */
@@ -4063,6 +4209,8 @@
     // Apply prefs
     setTheme(state.prefs.theme);
     document.getElementById('chk-live-api').checked = !!state.prefs.liveApi;
+    const apiInp = document.getElementById('api-base-input');
+    if (apiInp) apiInp.value = getApiBase();
     document.getElementById('chk-parallax').checked = !!state.prefs.parallax;
     document.getElementById('chk-sound').checked = !!state.prefs.sound;
     if (!SOUND_PROFILES[state.prefs.soundProfile]) state.prefs.soundProfile = 'tactile';
@@ -4124,7 +4272,7 @@
     extendTTL, simulateEmail, manualRefresh, setInboxFilter, renderInbox, clearInbox,
     openMail, closeMailModal, backdropClose, setModalView, copyModalOTP, copyMailBody, deleteCurrentMail,
     copyLatestOTP, restoreHistory, tagHistory, deleteHistory, wipeHistory, exportVault, triggerImport, importVault,
-    toggleLivePref, toggleConnectionMode, updatePollInterval, pingApi,
+    toggleLivePref, toggleConnectionMode, updatePollInterval, pingApi, saveApiBase, resetApiBase,
     generateIdentity, copyAllIdentity, runCrypto
   });
 
