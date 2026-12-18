@@ -1,0 +1,4135 @@
+<!DOCTYPE html>
+<html lang="az" data-theme="emerald">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#060807">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>TempShield // Tactical Temp Mail</title>
+<style>
+  /* ================= THEME VARIABLES ================= */
+  :root,
+  [data-theme="emerald"] {
+    --bg-void: #050706;
+    --bg-base: #090d0b;
+    --bg-surface: #0f1512;
+    --bg-card: #131b17;
+    --bg-elevated: #18221d;
+    --accent: #00ffa3;
+    --accent-dim: rgba(0, 255, 163, 0.14);
+    --accent-mid: rgba(0, 255, 163, 0.32);
+    --accent-glow: rgba(0, 255, 163, 0.28);
+    --accent-rgb: 0, 255, 163;
+    --accent-text: #03120c;
+    --secondary: #ffb020;
+    --secondary-dim: rgba(255, 176, 32, 0.14);
+    --danger: #ff3b5c;
+    --danger-dim: rgba(255, 59, 92, 0.14);
+    --cyan: #22d3ee;
+    --text-primary: #ecf7f1;
+    --text-secondary: #8aa396;
+    --text-muted: #566b60;
+    --border: rgba(0, 255, 163, 0.14);
+    --border-soft: rgba(236, 247, 241, 0.08);
+    --border-strong: rgba(0, 255, 163, 0.38);
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", "Fira Code", Menlo, Monaco, Consolas, monospace;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --nav-height: 70px;
+  }
+
+  [data-theme="amber"] {
+    --bg-void: #080604;
+    --bg-base: #0e0b07;
+    --bg-surface: #15110b;
+    --bg-card: #1c160e;
+    --bg-elevated: #241c12;
+    --accent: #ffb020;
+    --accent-dim: rgba(255, 176, 32, 0.14);
+    --accent-mid: rgba(255, 176, 32, 0.34);
+    --accent-glow: rgba(255, 176, 32, 0.28);
+    --accent-rgb: 255, 176, 32;
+    --accent-text: #160e02;
+    --secondary: #00ffa3;
+    --secondary-dim: rgba(0, 255, 163, 0.14);
+    --text-primary: #fbf4e6;
+    --text-secondary: #b09b79;
+    --text-muted: #706149;
+    --border: rgba(255, 176, 32, 0.16);
+    --border-strong: rgba(255, 176, 32, 0.42);
+  }
+
+  [data-theme="violet"] {
+    --bg-void: #06050a;
+    --bg-base: #0b0912;
+    --bg-surface: #120f1c;
+    --bg-card: #181425;
+    --bg-elevated: #201a32;
+    --accent: #a78bfa;
+    --accent-dim: rgba(167, 139, 250, 0.16);
+    --accent-mid: rgba(167, 139, 250, 0.36);
+    --accent-glow: rgba(167, 139, 250, 0.3);
+    --accent-rgb: 167, 139, 250;
+    --accent-text: #100824;
+    --secondary: #38bdf8;
+    --secondary-dim: rgba(56, 189, 248, 0.15);
+    --text-primary: #f2eefc;
+    --text-secondary: #988eb8;
+    --text-muted: #61587d;
+    --border: rgba(167, 139, 250, 0.18);
+    --border-strong: rgba(167, 139, 250, 0.44);
+  }
+
+  /* ================= RESET & BASE ================= */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    overscroll-behavior: none;
+    touch-action: pan-y;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input, textarea, select, .selectable {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  /* Hide scrollbars cleanly */
+  ::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  * { scrollbar-width: none; }
+
+  /* ================= BACKGROUND LAYERS ================= */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .vignette {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 25%, transparent 0%, rgba(5, 7, 6, 0.55) 65%, rgba(5, 7, 6, 0.94) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+  }
+
+  body.no-scanlines .scanlines {
+    opacity: 0;
+  }
+
+  .ambient-orb {
+    position: fixed;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(var(--accent-rgb), 0.14) 0%, transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.25s ease-out, background 0.5s ease;
+  }
+  .orb-1 { top: -100px; right: -80px; }
+  .orb-2 { bottom: -120px; left: -100px; opacity: 0.7; }
+
+  /* ================= BOOT SPLASH ================= */
+  #boot-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-void);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  #boot-screen.hidden {
+    opacity: 0;
+    transform: scale(1.04);
+    pointer-events: none;
+  }
+
+  .boot-logo {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .boot-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    border: 1.5px solid var(--accent-mid);
+    animation: bootRotate 2.4s linear infinite;
+  }
+  .boot-ring-inner {
+    position: absolute;
+    inset: 8px;
+    border-radius: 16px;
+    border: 1px dashed rgba(var(--accent-rgb), 0.45);
+    animation: bootRotateRev 3.2s linear infinite;
+  }
+  .boot-title {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--text-primary);
+    text-transform: uppercase;
+  }
+  .boot-title span { color: var(--accent); }
+  .boot-bar-wrap {
+    width: 210px;
+    height: 3px;
+    background: rgba(var(--accent-rgb), 0.14);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .boot-bar {
+    width: 0%;
+    height: 100%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    transition: width 0.22s ease;
+  }
+  .boot-log {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    opacity: 0.85;
+    letter-spacing: 0.08em;
+    height: 16px;
+  }
+
+  @keyframes bootRotate { to { transform: rotate(360deg); } }
+  @keyframes bootRotateRev { to { transform: rotate(-360deg); } }
+
+  /* ================= APP SHELL ================= */
+  .app-shell {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: rgba(9, 13, 11, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+  }
+
+  @media (min-width: 520px) {
+    .app-shell {
+      height: min(92vh, 880px);
+      border-radius: 28px;
+      border: 1px solid var(--border);
+    }
+  }
+
+  /* ================= HEADER ================= */
+  header {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border-soft);
+    background: rgba(9, 13, 11, 0.7);
+    backdrop-filter: blur(14px);
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-emblem {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent-dim);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    box-shadow: inset 0 0 12px rgba(var(--accent-rgb), 0.18);
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+
+  .brand-name {
+    font-size: 0.98rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+  }
+  .brand-name span { color: var(--accent); }
+
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .mode-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 99px;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--border-strong);
+    background: var(--accent-dim);
+    color: var(--accent);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .mode-chip.demo {
+    border-color: rgba(255, 176, 32, 0.4);
+    background: var(--secondary-dim);
+    color: var(--secondary);
+  }
+  .mode-chip.connecting {
+    border-color: rgba(34, 211, 238, 0.4);
+    background: rgba(34, 211, 238, 0.12);
+    color: var(--cyan);
+  }
+  .pulse-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+    animation: pulseGlow 1.6s ease-in-out infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.75); }
+  }
+
+  .lang-toggle {
+    display: flex;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 2px;
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 4px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .lang-btn.active {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+
+  /* ================= SWIPEABLE VIEWPORT ================= */
+  .viewport {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .track {
+    display: flex;
+    width: 400%;
+    height: 100%;
+    min-height: 0;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  .track.dragging {
+    transition: none;
+  }
+
+  .page {
+    width: 25%;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 16px 16px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Prevent flex-shrinking & clipping on all tab children */
+  .page > *,
+  .card,
+  .mail-card,
+  .history-card,
+  .id-row,
+  .radar-card,
+  .otp-banner,
+  .parallax-stage,
+  .custom-drawer,
+  .inbox-toolbar,
+  .build-badge {
+    flex-shrink: 0;
+  }
+
+  /* Section animations when active */
+  .page > * {
+    animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ================= COMMON COMPONENTS ================= */
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .card {
+    background: linear-gradient(160deg, rgba(24, 34, 29, 0.85), rgba(15, 21, 18, 0.92));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn {
+    border: none;
+    border-radius: var(--radius-md);
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 0.86rem;
+    padding: 12px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn:active { transform: scale(0.96); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-text);
+    box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.25);
+  }
+  .btn-ghost {
+    background: rgba(var(--accent-rgb), 0.06);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover {
+    border-color: var(--border-strong);
+    background: rgba(var(--accent-rgb), 0.11);
+  }
+  .btn-danger {
+    background: var(--danger-dim);
+    color: var(--danger);
+    border: 1px solid rgba(255, 59, 92, 0.3);
+  }
+  .btn-amber {
+    background: var(--secondary-dim);
+    color: var(--secondary);
+    border: 1px solid rgba(255, 176, 32, 0.35);
+  }
+
+  /* Ripple effect */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    animation: rippleAnim 0.55s ease-out;
+    background: rgba(255, 255, 255, 0.28);
+    pointer-events: none;
+  }
+  @keyframes rippleAnim {
+    to { transform: scale(4); opacity: 0; }
+  }
+
+  /* ================= TAB 1: 3D PARALLAX VAULT CARD ================= */
+  .parallax-stage {
+    perspective: 1100px;
+    perspective-origin: 50% 45%;
+    padding: 4px 0;
+  }
+
+  .vault-card {
+    position: relative;
+    border-radius: 22px;
+    padding: 24px 23px 23px;
+    background:
+      radial-gradient(120% 90% at 15% 0%, rgba(var(--accent-rgb), 0.13) 0%, transparent 55%),
+      linear-gradient(155deg, #131c18 0%, #0b100d 65%, #080b09 100%);
+    border: 1px solid var(--border-strong);
+    box-shadow:
+      0 22px 46px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 0 30px rgba(var(--accent-rgb), 0.08);
+    transform-style: preserve-3d;
+    will-change: transform;
+    overflow: visible;
+    transition: border-color 0.3s ease;
+  }
+
+  .vault-card.burning {
+    animation: glitchBurn 0.55s ease forwards;
+  }
+  @keyframes glitchBurn {
+    0% { transform: translate(0,0) scale(1); filter: none; opacity: 1; }
+    20% { transform: translate(-4px, 2px) skewX(-4deg); filter: hue-rotate(90deg) brightness(1.4); }
+    40% { transform: translate(5px, -2px) skewX(6deg); filter: contrast(1.8) saturate(2); }
+    65% { transform: translate(-2px, 0) scale(0.95); opacity: 0.35; filter: blur(3px) brightness(2); }
+    100% { transform: scale(1); filter: none; opacity: 1; }
+  }
+
+  /* Dynamic light glare follows cursor / gyro */
+  .vault-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.12), transparent 55%);
+    opacity: 0.6;
+    mix-blend-mode: overlay;
+    transform: translateZ(1px);
+  }
+
+  /* Corner reticles */
+  .reticle {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    pointer-events: none;
+    border-color: var(--accent);
+    transform: translateZ(18px);
+    opacity: 0.72;
+  }
+  .reticle.tl { top: 7px; left: 7px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 6px; }
+  .reticle.tr { top: 7px; right: 7px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 6px; }
+  .reticle.bl { bottom: 7px; left: 7px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 6px; }
+  .reticle.br { bottom: 7px; right: 7px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 6px; }
+
+  .vault-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    transform: translateZ(26px);
+  }
+
+  .vault-id-tag {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .vault-id-tag .micro {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .vault-id-tag .sid {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+  }
+
+  /* Circular burn countdown */
+  .ttl-ring-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border);
+    padding: 4px 10px 4px 5px;
+    border-radius: 99px;
+    cursor: pointer;
+  }
+  .ttl-ring-wrap svg {
+    width: 26px;
+    height: 26px;
+    transform: rotate(-90deg);
+  }
+  .ttl-ring-bg { fill: none; stroke: rgba(var(--accent-rgb), 0.15); stroke-width: 3; }
+  .ttl-ring-fg {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.8s linear, stroke 0.3s ease;
+  }
+  .ttl-text {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    min-width: 40px;
+  }
+
+  /* Email address box */
+  .email-stage {
+    background: rgba(3, 6, 4, 0.68);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 14px;
+    margin-bottom: 14px;
+    transform: translateZ(34px);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    position: relative;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .email-stage:active {
+    border-color: var(--accent);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 18px rgba(var(--accent-rgb), 0.2);
+  }
+  .email-hint-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .email-value {
+    font-family: var(--font-mono);
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    word-break: break-all;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    min-height: 1.5em;
+  }
+  .email-value .domain-part {
+    color: var(--accent);
+  }
+
+  /* Action buttons inside 3D card */
+  .vault-actions {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 9px;
+    margin-bottom: 10px;
+    transform: translateZ(28px);
+  }
+  .vault-actions-sub {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    transform: translateZ(22px);
+  }
+  .vault-actions-sub .btn {
+    padding: 9px 6px;
+    font-size: 0.72rem;
+    border-radius: 11px;
+  }
+
+  /* Telemetry bar */
+  .telemetry-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(var(--accent-rgb), 0.18);
+    transform: translateZ(16px);
+  }
+  .tel-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .tel-k {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .tel-v {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .tel-v.ok { color: var(--accent); }
+  .tel-v.warn { color: var(--secondary); }
+
+  /* Custom prefix drawer */
+  .custom-drawer {
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  }
+  .custom-drawer.open {
+    max-height: 180px;
+    opacity: 1;
+  }
+  .custom-inner {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .field {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .field:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
+  }
+  select.field {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: none;
+    cursor: pointer;
+  }
+
+  /* Radar live panel */
+  .radar-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(120deg, rgba(var(--accent-rgb), 0.06), rgba(15, 21, 18, 0.9));
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .radar-progress-line {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 0%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    transition: width 0.25s linear;
+  }
+  .radar-scope {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: radial-gradient(circle, rgba(var(--accent-rgb), 0.16) 0%, transparent 72%);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .radar-sweep {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0deg, rgba(var(--accent-rgb), 0.55) 40deg, transparent 42deg);
+    animation: radarSpin 2.6s linear infinite;
+  }
+  .radar-scope::after {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 5px; height: 5px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .radar-scope.paused .radar-sweep { animation-play-state: paused; opacity: 0.2; }
+  @keyframes radarSpin { to { transform: rotate(360deg); } }
+
+  .radar-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .radar-title {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.04em;
+  }
+  .radar-sub {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Quick OTP banner */
+  .otp-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(120deg, rgba(255, 176, 32, 0.14), rgba(19, 27, 23, 0.92));
+    border: 1px solid rgba(255, 176, 32, 0.45);
+    box-shadow: 0 6px 20px rgba(255, 176, 32, 0.08);
+    cursor: pointer;
+    animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .otp-banner.visible { display: flex; }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.95) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .otp-code-val {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--secondary);
+  }
+  .otp-meta {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+  }
+
+  /* Gyro hint pill */
+  .gyro-hint {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    text-align: center;
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    opacity: 0.8;
+  }
+
+  /* ================= TAB 2: INBOX ================= */
+  .inbox-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .inbox-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .chip-row {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+  }
+  .chip {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .chip.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: var(--border-strong);
+  }
+
+  .mail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mail-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 13px;
+    display: flex;
+    gap: 12px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+  .mail-card:active { transform: scale(0.985); }
+  .mail-card.unread {
+    border-color: var(--border-strong);
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.08), var(--bg-card) 55%);
+  }
+  .mail-card.unread::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .mail-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--accent-dim);
+    border: 1px solid var(--border-strong);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .mail-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .mail-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .mail-from {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mail-time {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .mail-subj {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+  .mail-preview {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mail-otp-pill {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: var(--secondary-dim);
+    border: 1px solid rgba(255, 176, 32, 0.38);
+    color: var(--secondary);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 46px 20px;
+    gap: 10px;
+    color: var(--text-muted);
+  }
+  .empty-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    border: 1px dashed var(--border-strong);
+    background: var(--accent-dim);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+    opacity: 0.7;
+  }
+
+  /* ================= TAB 3: HISTORY / VAULT ================= */
+  .history-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .history-card.current {
+    border-color: var(--accent);
+    box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.1);
+  }
+  .history-addr {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    word-break: break-all;
+  }
+  .history-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    gap: 8px;
+  }
+  .tag-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+  .tag-badge.demo-tag {
+    background: var(--secondary-dim);
+    color: var(--secondary);
+    border-color: rgba(255, 176, 32, 0.3);
+  }
+  .history-btns {
+    display: flex;
+    gap: 7px;
+  }
+  .history-btns .btn {
+    padding: 7px 10px;
+    font-size: 0.7rem;
+    border-radius: 9px;
+    flex: 1;
+  }
+
+  /* ================= TAB 4: TOOLS / SYSTEM ================= */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .toggle-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .toggle-row:first-child { padding-top: 2px; }
+  .toggle-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .toggle-name {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .toggle-desc {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .switch input { display: none; }
+  .switch-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border);
+    transition: all 0.22s ease;
+  }
+  .switch-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--text-secondary);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+  }
+  .switch input:checked + .switch-track {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+  }
+  .switch input:checked + .switch-track .switch-thumb {
+    transform: translateX(20px);
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .swatch-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .swatch-btn {
+    padding: 9px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border-soft);
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .swatch-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .swatch-btn.active {
+    border-color: var(--accent);
+    color: var(--text-primary);
+    background: var(--accent-dim);
+  }
+
+  .id-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .id-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.36);
+    border: 1px solid var(--border-soft);
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+  .id-row:active { border-color: var(--accent); }
+  .id-k {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    flex-shrink: 0;
+  }
+  .id-v {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .strength-bar {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .strength-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.3s ease, background 0.3s ease;
+  }
+
+  .crypto-out {
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.48);
+    border: 1px solid var(--border-soft);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    word-break: break-all;
+    min-height: 40px;
+    cursor: pointer;
+  }
+
+  /* Sound Engine controls */
+  .snd-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .snd-btn {
+    padding: 7px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: rgba(0, 0, 0, 0.34);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease, transform 0.1s ease;
+  }
+  .snd-btn:active {
+    transform: scale(0.95);
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-dim);
+  }
+  .snd-sub-label {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-top: 8px;
+    margin-bottom: 5px;
+  }
+
+    /* ================= BOTTOM NAV ================= */
+  nav {
+    height: var(--nav-height);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: rgba(9, 13, 11, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: relative;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .nav-indicator {
+    position: absolute;
+    top: 0;
+    left: 10px;
+    width: calc((100% - 20px) / 4);
+    height: 2.5px;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    border-radius: 0 0 4px 4px;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.22s ease;
+  }
+  .nav-btn svg {
+    transition: transform 0.22s ease;
+  }
+  .nav-btn.active {
+    color: var(--accent);
+  }
+  .nav-btn.active svg {
+    transform: translateY(-2px);
+    filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.55));
+  }
+  .nav-badge {
+    position: absolute;
+    top: 6px;
+    right: calc(50% - 19px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 0.58rem;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 10px rgba(255, 59, 92, 0.65);
+  }
+  .nav-badge.show { display: flex; }
+
+  /* ================= MODAL (BOTTOM SHEET) ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 4, 3, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .modal-sheet {
+    width: 100%;
+    max-width: 480px;
+    max-height: 86dvh;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-bottom: none;
+    border-radius: 24px 24px 0 0;
+    padding: 12px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform: translateY(100%);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .modal-backdrop.open .modal-sheet {
+    transform: translateY(0);
+  }
+  .sheet-handle {
+    width: 42px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.16);
+    margin: 0 auto 2px;
+  }
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .modal-subj {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.3;
+  }
+  .modal-from {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    margin-top: 3px;
+    word-break: break-all;
+  }
+  .modal-tabs {
+    display: flex;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--border-soft);
+  }
+  .modal-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 7px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .modal-tab.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+  .modal-body-wrap {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    min-height: 160px;
+    max-height: 45dvh;
+  }
+  .modal-text {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text-primary);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .modal-raw {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .mail-iframe {
+    width: 100%;
+    height: 290px;
+    border: none;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  /* ================= TOAST ================= */
+  .toast {
+    position: fixed;
+    top: calc(68px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%) translateY(-14px) scale(0.96);
+    background: #0a100d;
+    border: 1px solid var(--accent);
+    color: var(--text-primary);
+    padding: 10px 15px;
+    border-radius: 14px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78), 0 0 20px rgba(var(--accent-rgb), 0.18);
+    z-index: 500;
+    pointer-events: none;
+    opacity: 0;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    max-width: min(92vw, 440px);
+    width: max-content;
+  }
+  .toast svg { flex-shrink: 0; }
+  .toast.show {
+    transform: translateX(-50%) translateY(0) scale(1);
+    opacity: 1;
+  }
+  .toast.amber { border-color: var(--secondary); color: var(--secondary); }
+  .toast.crimson { border-color: var(--danger); color: var(--danger); }
+
+  /* Utility spinner */
+  .spin { animation: spinAnim 0.9s linear infinite; }
+  @keyframes spinAnim { to { transform: rotate(360deg); } }
+
+  /* Small footer credit inside tools */
+  .build-badge {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    padding: 8px 0 6px;
+  }
+  .build-badge span { color: var(--accent); }
+  .api-diag {
+    margin-top: 9px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid var(--border-soft);
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    word-break: break-word;
+  }
+  .api-diag.ok { border-color: rgba(0, 255, 163, 0.28); color: var(--accent); }
+  .api-diag.warn { border-color: rgba(255, 176, 32, 0.32); color: var(--secondary); }
+  .api-diag-note {
+    margin-top: 5px;
+    font-size: 0.63rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND LAYERS -->
+<canvas id="bg-canvas"></canvas>
+<div class="ambient-orb orb-1" id="orb1"></div>
+<div class="ambient-orb orb-2" id="orb2"></div>
+<div class="vignette"></div>
+<div class="scanlines"></div>
+
+<!-- BOOT SPLASH -->
+<div id="boot-screen">
+  <div class="boot-logo">
+    <div class="boot-ring"></div>
+    <div class="boot-ring-inner"></div>
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2L4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/>
+      <path d="M9 12l2 2 4-4"/>
+    </svg>
+  </div>
+  <div class="boot-title">TEMP<span>SHIELD</span></div>
+  <div class="boot-bar-wrap"><div class="boot-bar" id="boot-bar"></div></div>
+  <div class="boot-log" id="boot-log">INIT_ENCLAVE // 0x00</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon" style="display:flex;align-items:center;"></span>
+  <span id="toast-msg">OK</span>
+</div>
+
+<!-- APP SHELL -->
+<div class="app-shell">
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="brand-emblem">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/>
+          <polyline points="9 12 11 14 15 10"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">TEMP<span>SHIELD</span></div>
+        <div class="brand-sub" id="hdr-sub">v3.2 // ENCLAVE</div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button class="mode-chip connecting" id="mode-chip" onclick="toggleConnectionMode()">
+        <span class="pulse-dot"></span>
+        <span id="mode-text">SYNC</span>
+      </button>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="lang-az" onclick="setLanguage('az')">AZ</button>
+        <button class="lang-btn" id="lang-ru" onclick="setLanguage('ru')">RU</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SWIPEABLE MAIN VIEWPORT -->
+  <main class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <!-- ============ PAGE 1: GENERATOR / VAULT ============ -->
+      <section class="page" id="page-0">
+        <div class="parallax-stage" id="parallax-stage">
+          <div class="vault-card" id="vault-card">
+            <div class="vault-glare" id="vault-glare"></div>
+            <div class="reticle tl"></div>
+            <div class="reticle tr"></div>
+            <div class="reticle bl"></div>
+            <div class="reticle br"></div>
+
+            <div class="vault-top">
+              <div class="vault-id-tag">
+                <span class="micro" data-i18n="vaultTitle">ŞƏXSİ KANAL</span>
+                <span class="sid" id="session-id">SID: 0x0000</span>
+              </div>
+              <div class="ttl-ring-wrap" onclick="extendTTL()" title="Extend TTL">
+                <svg viewBox="0 0 36 36">
+                  <circle class="ttl-ring-bg" cx="18" cy="18" r="15"></circle>
+                  <circle class="ttl-ring-fg" id="ttl-circle" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="0"></circle>
+                </svg>
+                <span class="ttl-text" id="ttl-text">10:00</span>
+              </div>
+            </div>
+
+            <div class="email-stage" onclick="copyCurrentEmail()">
+              <div class="email-hint-row">
+                <span data-i18n="activeAddress">AKTİV ÜNVAN</span>
+                <span id="copy-hint" data-i18n="tapToCopy">KOPYA ÜÇÜN TOXUN</span>
+              </div>
+              <div class="email-value selectable" id="email-display">--------@--------</div>
+            </div>
+
+            <div class="vault-actions">
+              <button class="btn btn-primary" onclick="copyCurrentEmail()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span data-i18n="btnCopy">Kopyala</span>
+              </button>
+              <button class="btn btn-ghost" onclick="generateNewAddress()">
+                <svg id="gen-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                <span data-i18n="btnNew">Yeni</span>
+              </button>
+            </div>
+
+            <div class="vault-actions-sub">
+              <button class="btn btn-ghost" onclick="toggleCustomDrawer()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span data-i18n="btnCustom">Özəl</span>
+              </button>
+              <button class="btn btn-amber" onclick="simulateEmail()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span data-i18n="btnTestMail">Test</span>
+              </button>
+              <button class="btn btn-danger" onclick="burnAddress()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                <span data-i18n="btnBurn">Məhv et</span>
+              </button>
+            </div>
+
+            <div class="telemetry-strip">
+              <div class="tel-cell">
+                <span class="tel-k" data-i18n="telEngine">MÜHƏRRİK</span>
+                <span class="tel-v ok" id="tel-engine">API</span>
+              </div>
+              <div class="tel-cell">
+                <span class="tel-k" data-i18n="telLatency">GECİKMƏ</span>
+                <span class="tel-v" id="tel-latency">-- ms</span>
+              </div>
+              <div class="tel-cell">
+                <span class="tel-k" data-i18n="telMsgs">MƏKTUB</span>
+                <span class="tel-v" id="tel-msgs">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gyro-hint">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+          <span data-i18n="gyroHint">3D PARALLAKS AKTİV // KARTI HƏRƏKƏT ETDİR</span>
+        </div>
+
+        <!-- Custom Prefix Drawer -->
+        <div class="custom-drawer" id="custom-drawer">
+          <div class="custom-inner">
+            <div class="section-label" data-i18n="customTitle">ÖZƏL ÜNVAN YARAT</div>
+            <div class="input-row">
+              <input type="text" class="field" id="custom-prefix" placeholder="nickname" maxlength="20" autocapitalize="off" spellcheck="false">
+              <span style="color:var(--accent);font-family:var(--font-mono);font-weight:700;">@</span>
+              <select class="field" id="domain-select" style="max-width: 150px;"></select>
+            </div>
+            <button class="btn btn-primary" onclick="applyCustomAddress()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+              <span data-i18n="btnApplyCustom">Aktivləşdir</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Latest OTP Quick Banner -->
+        <div class="otp-banner" id="otp-banner" onclick="copyLatestOTP()">
+          <div>
+            <div class="otp-meta" data-i18n="latestOtp">SON TƏSDİQ KODU (OTP)</div>
+            <div class="otp-code-val" id="latest-otp-val">------</div>
+          </div>
+          <div class="btn btn-amber" style="padding:8px 12px;font-size:0.74rem;" data-i18n="btnCopy">Kopyala</div>
+        </div>
+
+        <!-- Radar Live Scanner Card -->
+        <div class="radar-card">
+          <div class="radar-scope" id="radar-scope">
+            <div class="radar-sweep"></div>
+          </div>
+          <div class="radar-info">
+            <div class="radar-title" id="radar-title">RADAR // SCAN</div>
+            <div class="radar-sub" id="radar-sub">Waiting...</div>
+          </div>
+          <button class="btn btn-ghost" style="padding:8px 11px;" onclick="manualRefresh()">
+            <svg id="radar-refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+          <div class="radar-progress-line" id="radar-progress"></div>
+        </div>
+
+        <!-- Quick Latest Preview -->
+        <div class="section-label" style="margin-top:2px;" data-i18n="recentMail">SON GƏLƏN MƏKTUB</div>
+        <div id="latest-mail-slot"></div>
+      </section>
+
+      <!-- ============ PAGE 2: INBOX ============ -->
+      <section class="page" id="page-1">
+        <div class="inbox-toolbar">
+          <div class="inbox-top-row">
+            <div class="section-label"><span data-i18n="inboxTitle">GƏLƏN QUTUSU</span> (<span id="inbox-count">0</span>)</div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-ghost" style="padding:7px 10px;font-size:0.72rem;" onclick="manualRefresh()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                <span data-i18n="btnScan">Skan</span>
+              </button>
+              <button class="btn btn-danger" style="padding:7px 10px;font-size:0.72rem;" onclick="clearInbox()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <input type="text" class="field" id="inbox-search" data-i18n-placeholder="searchInbox" placeholder="Axtar..." oninput="renderInbox()">
+
+          <div class="chip-row">
+            <button class="chip active" data-filter="all" onclick="setInboxFilter('all')" data-i18n="fltAll">Hamısı</button>
+            <button class="chip" data-filter="unread" onclick="setInboxFilter('unread')" data-i18n="fltUnread">Oxunmamış</button>
+            <button class="chip" data-filter="otp" onclick="setInboxFilter('otp')" data-i18n="fltOtp">OTP Kodlar</button>
+            <button class="chip" style="border-color:rgba(255,176,32,0.35);color:var(--secondary);" onclick="simulateEmail()" data-i18n="btnAddDemo">+ Test məktub</button>
+          </div>
+        </div>
+
+        <div class="mail-list" id="inbox-list"></div>
+      </section>
+
+      <!-- ============ PAGE 3: HISTORY / VAULT ============ -->
+      <section class="page" id="page-2">
+        <div class="inbox-top-row">
+          <div class="section-label"><span data-i18n="historyTitle">ÜNVAN ANBARI</span> (<span id="hist-count">0</span>)</div>
+          <button class="btn btn-danger" style="padding:7px 10px;font-size:0.7rem;" onclick="wipeHistory()" data-i18n="btnWipeAll">Hamısını sil</button>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" style="flex:1;padding:9px;font-size:0.72rem;" onclick="exportVault()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="btnExport">JSON İxrac</span>
+          </button>
+          <button class="btn btn-ghost" style="flex:1;padding:9px;font-size:0.72rem;" onclick="triggerImport()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span data-i18n="btnImport">JSON İdxal</span>
+          </button>
+          <input type="file" id="import-file" accept="application/json" style="display:none" onchange="importVault(event)">
+        </div>
+
+        <div id="history-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </section>
+
+      <!-- ============ PAGE 4: TOOLS / SYSTEM ============ -->
+      <section class="page" id="page-3">
+        <!-- Connection & Engine -->
+        <div class="card">
+          <div class="section-label" style="margin-bottom:10px;" data-i18n="secEngine">ŞƏBƏKƏ VƏ API</div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-name" data-i18n="optLiveApi">Canlı Mail.tm API</div>
+              <div class="toggle-desc" data-i18n="optLiveApiDesc">Pulsuz real məktub qəbulu (fallback: Demo)</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="chk-live-api" checked onchange="toggleLivePref(this.checked)">
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-name" data-i18n="optPoll">Avto-skan intervalı</div>
+              <div class="toggle-desc" data-i18n="optPollDesc">Yeni məktubların yoxlanma tezliyi</div>
+            </div>
+            <select class="field" id="poll-interval" style="width:104px;padding:7px 9px;font-size:0.74rem;" onchange="updatePollInterval(this.value)">
+              <option value="5">5s</option>
+              <option value="10" selected>10s</option>
+              <option value="30">30s</option>
+              <option value="0">Manual</option>
+            </select>
+          </div>
+          <button class="btn btn-ghost" style="width:100%;margin-top:10px;padding:10px;font-size:0.76rem;" onclick="pingApi()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span data-i18n="btnPing">API Status & Ping Yoxla</span>
+          </button>
+          <div class="api-diag" id="api-diag">
+            <div id="api-diag-line">STATUS: INIT...</div>
+            <div class="api-diag-note" id="api-diag-note" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- QA Identity Generator -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <div class="section-label" data-i18n="secIdentity">TEST PROFİL GENERATORU</div>
+            <button class="btn btn-ghost" style="padding:5px 10px;font-size:0.68rem;" onclick="generateIdentity()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              <span data-i18n="btnRoll">Yenilə</span>
+            </button>
+          </div>
+          <div class="id-grid" id="id-grid"></div>
+          <div class="strength-bar"><div class="strength-fill" id="pw-strength"></div></div>
+          <button class="btn btn-primary" style="width:100%;margin-top:10px;padding:10px;font-size:0.76rem;" onclick="copyAllIdentity()" data-i18n="btnCopyAll">Bütün profili kopyala</button>
+        </div>
+
+        <!-- Quick Hash / Base64 Lab -->
+        <div class="card">
+          <div class="section-label" style="margin-bottom:10px;" data-i18n="secCrypto">HEX / BASE64 / SHA-256</div>
+          <input type="text" class="field" id="crypto-in" data-i18n-placeholder="cryptoPlaceholder" placeholder="Mətn daxil edin..." oninput="runCrypto('b64e')">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;">
+            <button class="btn btn-ghost" style="padding:8px 4px;font-size:0.68rem;" onclick="runCrypto('b64e')">B64 ENC</button>
+            <button class="btn btn-ghost" style="padding:8px 4px;font-size:0.68rem;" onclick="runCrypto('b64d')">B64 DEC</button>
+            <button class="btn btn-ghost" style="padding:8px 4px;font-size:0.68rem;" onclick="runCrypto('sha256')">SHA-256</button>
+          </div>
+          <div class="crypto-out selectable" id="crypto-out" onclick="copyText(this.textContent, t('toastCopy'))">—</div>
+        </div>
+
+        <!-- Theme & FX Preferences -->
+        <div class="card">
+          <div class="section-label" style="margin-bottom:6px;" data-i18n="secPrefs">DİZAYN VƏ EFFEKTLƏR</div>
+          <div class="swatch-row">
+            <button class="swatch-btn active" data-theme-btn="emerald" onclick="setTheme('emerald')">
+              <span class="swatch-dot" style="background:#00ffa3;box-shadow:0 0 8px #00ffa3;"></span>
+              EMERALD
+            </button>
+            <button class="swatch-btn" data-theme-btn="amber" onclick="setTheme('amber')">
+              <span class="swatch-dot" style="background:#ffb020;box-shadow:0 0 8px #ffb020;"></span>
+              AMBER
+            </button>
+            <button class="swatch-btn" data-theme-btn="violet" onclick="setTheme('violet')">
+              <span class="swatch-dot" style="background:#a78bfa;box-shadow:0 0 8px #a78bfa;"></span>
+              VIOLET
+            </button>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-name" data-i18n="optParallax">3D Parallaks & Giroskop</div>
+                <div class="toggle-desc" data-i18n="optParallaxDesc">Telefon əyiləndə və toxunanda 3D effekt</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="chk-parallax" checked onchange="togglePref('parallax', this.checked)">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+            <div class="toggle-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                <div class="toggle-info">
+                  <div class="toggle-name" data-i18n="optSound">Səs effektləri</div>
+                  <div class="toggle-desc" data-i18n="optSoundDesc">Taktil Web Audio mühərriki (v2)</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="chk-sound" checked onchange="togglePref('sound', this.checked)">
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </label>
+              </div>
+              <div id="sound-extra" style="padding-top:2px;">
+                <div class="snd-sub-label" data-i18n="sndProfileLabel">AKUSTİK PROFİL</div>
+                <div class="swatch-row" style="margin-top:0;">
+                  <button class="swatch-btn" data-snd-btn="stealth" onclick="setSoundProfile('stealth')">STEALTH</button>
+                  <button class="swatch-btn active" data-snd-btn="tactile" onclick="setSoundProfile('tactile')">TACTILE</button>
+                  <button class="swatch-btn" data-snd-btn="studio" onclick="setSoundProfile('studio')">STUDIO</button>
+                </div>
+                <div class="snd-sub-label" data-i18n="sndPreviewLabel">SƏS TESTİ</div>
+                <div class="snd-pad">
+                  <button class="snd-btn" onclick="previewSfx('tap')">TAP</button>
+                  <button class="snd-btn" onclick="previewSfx('tab')">TAB</button>
+                  <button class="snd-btn" onclick="previewSfx('copy')">COPY</button>
+                  <button class="snd-btn" onclick="previewSfx('gen')">GEN</button>
+                  <button class="snd-btn" onclick="previewSfx('ping')">PING</button>
+                  <button class="snd-btn" onclick="previewSfx('burn')">BURN</button>
+                </div>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-name" data-i18n="optVibrate">Vibrasiya (Haptic)</div>
+                <div class="toggle-desc" data-i18n="optVibrateDesc">Düymə və OTP bildiriş titrəyişi</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="chk-vibrate" checked onchange="togglePref('vibrate', this.checked)">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-name" data-i18n="optScanlines">CRT Scanline örtüyü</div>
+                <div class="toggle-desc" data-i18n="optScanlinesDesc">Minimal retro-terminal xətləri</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="chk-scanlines" checked onchange="togglePref('scanlines', this.checked)">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="build-badge">
+          <span>TEMPSHIELD v3.2</span> · LOCAL VAULT · ZERO TRACKING · SINGLE&#8209;FILE BUILD
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav id="bottom-nav">
+    <div class="nav-indicator" id="nav-indicator"></div>
+    <button class="nav-btn active" data-tab="0" onclick="goTab(0)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/><circle cx="12" cy="11" r="2.2"/></svg>
+      <span data-i18n="navVault">Generator</span>
+    </button>
+    <button class="nav-btn" data-tab="1" onclick="goTab(1)">
+      <span class="nav-badge" id="nav-badge">0</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+      <span data-i18n="navInbox">Gələnlər</span>
+    </button>
+    <button class="nav-btn" data-tab="2" onclick="goTab(2)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span data-i18n="navHistory">Tarixçə</span>
+    </button>
+    <button class="nav-btn" data-tab="3" onclick="goTab(3)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      <span data-i18n="navTools">Alətlər</span>
+    </button>
+  </nav>
+</div>
+
+<!-- EMAIL READER MODAL -->
+<div class="modal-backdrop" id="mail-modal" onclick="backdropClose(event)">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <div style="min-width:0;flex:1;">
+        <div class="modal-subj" id="m-subj">Subject</div>
+        <div class="modal-from" id="m-from">sender@domain.com</div>
+      </div>
+      <button class="btn btn-ghost" style="padding:8px 11px;flex-shrink:0;" onclick="closeMailModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="otp-banner" id="m-otp-bar" onclick="copyModalOTP()">
+      <div>
+        <div class="otp-meta" data-i18n="extractedOtp">AŞKAR EDİLƏN KOD</div>
+        <div class="otp-code-val" id="m-otp-code">000000</div>
+      </div>
+      <div class="btn btn-amber" style="padding:7px 11px;font-size:0.72rem;" data-i18n="btnCopy">Kopyala</div>
+    </div>
+
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="mt-body" onclick="setModalView('body')" data-i18n="tabBody">Mətn</button>
+      <button class="modal-tab" id="mt-html" onclick="setModalView('html')">HTML</button>
+      <button class="modal-tab" id="mt-raw" onclick="setModalView('raw')">HEADERS</button>
+    </div>
+
+    <div class="modal-body-wrap" id="m-content"></div>
+
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="copyMailBody()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span data-i18n="btnCopyBody">Mətni kopyala</span>
+      </button>
+      <button class="btn btn-danger" onclick="deleteCurrentMail()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        <span data-i18n="btnDelete">Sil</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== I18N DICTIONARY ==================== */
+  const I18N = {
+    az: {
+      vaultTitle: 'ŞƏXSİ KANAL',
+      activeAddress: 'AKTİV ÜNVAN',
+      tapToCopy: 'KOPYA ÜÇÜN TOXUN',
+      btnCopy: 'Kopyala',
+      btnNew: 'Yeni',
+      btnCustom: 'Özəl',
+      btnTestMail: 'Test',
+      btnBurn: 'Məhv et',
+      telEngine: 'MÜHƏRRİK',
+      telLatency: 'GECİKMƏ',
+      telMsgs: 'MƏKTUB',
+      gyroHint: '3D PARALLAKS AKTİV // KARTI HƏRƏKƏT ETDİR',
+      customTitle: 'ÖZƏL ÜNVAN YARAT',
+      btnApplyCustom: 'Aktivləşdir',
+      latestOtp: 'SON TƏSDİQ KODU (OTP)',
+      recentMail: 'SON GƏLƏN MƏKTUB',
+      radarLive: 'RADAR // CANLI SKAN',
+      radarDemo: 'RADAR // DEMO REJİM',
+      radarPaused: 'RADAR // DAYANDIRILIB',
+      radarNext: 'Növbəti yoxlama:',
+      radarManual: 'Manual yoxlama rejimi',
+      radarOfflineIdle: 'Oflayn • Test üçün «Test» sıxın',
+      diagLocalNote: 'Fayl content:// / file:// ilə açılıb — brauzer API sorğularını və tarixçəni məhdudlaşdıra bilər. Canlı test üçün HTTPS (GitHub Pages / Netlify) və ya INTERNET icazəli APK istifadə edin.',
+      diagPrefix: 'API STATUS',
+      inboxTitle: 'GƏLƏN QUTUSU',
+      btnScan: 'Skan',
+      searchInbox: 'Göndərən və ya mövzu axtar...',
+      fltAll: 'Hamısı',
+      fltUnread: 'Oxunmamış',
+      fltOtp: 'OTP Kodlar',
+      btnAddDemo: '+ Test məktub',
+      emptyInbox: 'Gələn qutusu boşdur',
+      emptyInboxSub: 'Yeni məktublar burada görünəcək. Offline test üçün «Test» düyməsini sıxın.',
+      historyTitle: 'ÜNVAN ANBARI',
+      btnWipeAll: 'Hamısını sil',
+      btnExport: 'JSON İxrac',
+      btnImport: 'JSON İdxal',
+      emptyHistory: 'Tarixçə boşdur',
+      emptyHistorySub: 'Yaratdığınız müvəqqəti ünvanlar avtomatik burada saxlanılır.',
+      btnRestore: 'Aktiv et',
+      btnTag: 'Etiket',
+      secEngine: 'ŞƏBƏKƏ VƏ API',
+      optLiveApi: 'Canlı Mail.tm API',
+      optLiveApiDesc: 'Pulsuz real məktub qəbulu (fallback: Demo)',
+      optPoll: 'Avto-skan intervalı',
+      optPollDesc: 'Yeni məktubların yoxlanma tezliyi',
+      btnPing: 'API Status & Ping Yoxla',
+      secIdentity: 'TEST PROFİL GENERATORU',
+      btnRoll: 'Yenilə',
+      btnCopyAll: 'Bütün profili kopyala',
+      secCrypto: 'HEX / BASE64 / SHA-256',
+      cryptoPlaceholder: 'Mətn və ya Base64 daxil edin...',
+      secPrefs: 'DİZAYN VƏ EFFEKTLƏR',
+      optParallax: '3D Parallaks & Giroskop',
+      optParallaxDesc: 'Telefon əyiləndə və toxunanda 3D effekt',
+      optSound: 'Səs effektləri',
+      optSoundDesc: 'Taktil Web Audio mühərriki (v2)',
+      sndProfileLabel: 'AKUSTİK PROFİL',
+      sndPreviewLabel: 'SƏS TESTİ',
+      optVibrate: 'Vibrasiya (Haptic)',
+      optVibrateDesc: 'Düymə və OTP bildiriş titrəyişi',
+      optScanlines: 'CRT Scanline örtüyü',
+      optScanlinesDesc: 'Minimal retro-terminal xətləri',
+      navVault: 'Generator',
+      navInbox: 'Gələnlər',
+      navHistory: 'Tarixçə',
+      navTools: 'Alətlər',
+      extractedOtp: 'AŞKAR EDİLƏN KOD',
+      tabBody: 'Mətn',
+      btnCopyBody: 'Mətni kopyala',
+      btnDelete: 'Sil',
+      toastCopy: 'Kopyalandı!',
+      toastOtpCopy: 'OTP kod kopyalandı!',
+      toastNewLive: 'Canlı ünvan hazırdır',
+      toastNewDemo: 'Demo ünvan yaradıldı',
+      toastBurn: 'Ünvan məhv edildi, yenisi açıldı',
+      toastMailIn: 'Yeni məktub daxil oldu!',
+      toastCleared: 'Qutu təmizləndi',
+      toastApiFallback: 'API əlçatmazdır — Demo rejimə keçildi',
+      toastApiOk: 'Mail.tm API aktivdir',
+      toastRestored: 'Ünvan bərpa olundu',
+      toastTagSaved: 'Etiket saxlanıldı',
+      toastPrefixErr: 'Minimum 3 hərf/rəqəm daxil edin',
+      toastPrefixTaken: 'Bu ad artıq məşğuldur',
+      toastExported: 'Backup JSON yükləndi',
+      toastImported: 'Tarixçə idxal olundu',
+      toastBadJson: 'Yanlış JSON faylı',
+      toastExtended: '+10 dəqiqə əlavə olundu',
+      promptTag: 'Etiket yazın (məs: Instagram, Discord):',
+      confirmWipe: 'Bütün tarixçə silinsin?',
+      justNow: 'İndi',
+      noHtml: 'HTML məzmun yoxdur — Mətn bölməsinə baxın.',
+      currentLabel: 'AKTİV',
+      idName: 'Ad Soyad',
+      idUser: 'İstifadəçi',
+      idBirth: 'Doğum tarixi',
+      idPass: 'Güclü şifrə',
+      idUA: 'User-Agent',
+      modeLive: 'LIVE API',
+      modeDemo: 'DEMO',
+      modeSync: 'SYNC'
+    },
+    ru: {
+      vaultTitle: 'ЛИЧНЫЙ КАНАЛ',
+      activeAddress: 'АКТИВНЫЙ АДРЕС',
+      tapToCopy: 'НАЖМИТЕ ДЛЯ КОПИИ',
+      btnCopy: 'Копировать',
+      btnNew: 'Новый',
+      btnCustom: 'Свой',
+      btnTestMail: 'Тест',
+      btnBurn: 'Сжечь',
+      telEngine: 'ДВИЖОК',
+      telLatency: 'ПИНГ',
+      telMsgs: 'ПИСЕМ',
+      gyroHint: '3D ПАРАЛЛАКС АКТИВЕН // НАКЛОНИТЕ ИЛИ ВЕДИТЕ ПАЛЬЦЕМ',
+      customTitle: 'СОЗДАТЬ СВОЙ АДРЕС',
+      btnApplyCustom: 'Активировать',
+      latestOtp: 'ПОСЛЕДНИЙ OTP-КОД',
+      recentMail: 'ПОСЛЕДНЕЕ ПИСЬМО',
+      radarLive: 'РАДАР // ЖИВОЙ СКАН',
+      radarDemo: 'РАДАР // ДЕМО-РЕЖИМ',
+      radarPaused: 'РАДАР // ПАУЗА',
+      radarNext: 'Следующая проверка:',
+      radarManual: 'Ручной режим сканирования',
+      radarOfflineIdle: 'Офлайн • нажмите «Тест» для примера',
+      diagLocalNote: 'Открыто через content:// / file:// — браузер может блокировать API и сохранение истории. Для живого API загрузите файл на HTTPS-хостинг (GitHub Pages / Netlify) или в APK с правом INTERNET.',
+      diagPrefix: 'СТАТУС API',
+      inboxTitle: 'ВХОДЯЩИЕ',
+      btnScan: 'Скан',
+      searchInbox: 'Поиск по отправителю или теме...',
+      fltAll: 'Все',
+      fltUnread: 'Непрочитанные',
+      fltOtp: 'С OTP-кодом',
+      btnAddDemo: '+ Тест-письмо',
+      emptyInbox: 'Входящих пока нет',
+      emptyInboxSub: 'Новые письма появятся здесь. Для офлайн-проверки нажмите «Тест».',
+      historyTitle: 'ХРАНИЛИЩЕ АДРЕСОВ',
+      btnWipeAll: 'Очистить всё',
+      btnExport: 'Экспорт JSON',
+      btnImport: 'Импорт JSON',
+      emptyHistory: 'История пуста',
+      emptyHistorySub: 'Все созданные адреса сохраняются локально на устройстве.',
+      btnRestore: 'Выбрать',
+      btnTag: 'Тег',
+      secEngine: 'СЕТЬ И API',
+      optLiveApi: 'Живой Mail.tm API',
+      optLiveApiDesc: 'Бесплатный прием реальных писем (резерв: Демо)',
+      optPoll: 'Интервал автоскана',
+      optPollDesc: 'Частота проверки новых сообщений',
+      btnPing: 'Проверить статус и пинг API',
+      secIdentity: 'ГЕНЕРАТОР ТЕСТ-ПРОФИЛЯ',
+      btnRoll: 'Обновить',
+      btnCopyAll: 'Скопировать весь профиль',
+      secCrypto: 'HEX / BASE64 / SHA-256',
+      cryptoPlaceholder: 'Введите текст или Base64...',
+      secPrefs: 'ДИЗАЙН И ЭФФЕКТЫ',
+      optParallax: '3D Параллакс и гироскоп',
+      optParallaxDesc: 'Наклон карты при движении телефона и пальца',
+      optSound: 'Звуковые эффекты',
+      optSoundDesc: 'Тактильный движок Web Audio (v2)',
+      sndProfileLabel: 'АКУСТИЧЕСКИЙ ПРОФИЛЬ',
+      sndPreviewLabel: 'ТЕСТ ЗВУКОВ',
+      optVibrate: 'Вибрация (Haptic)',
+      optVibrateDesc: 'Отклик при нажатиях и новых OTP',
+      optScanlines: 'Слой CRT Scanlines',
+      optScanlinesDesc: 'Тонкие линии терминала',
+      navVault: 'Генератор',
+      navInbox: 'Входящие',
+      navHistory: 'История',
+      navTools: 'Инструменты',
+      extractedOtp: 'РАСПОЗНАННЫЙ КОД',
+      tabBody: 'Текст',
+      btnCopyBody: 'Копировать текст',
+      btnDelete: 'Удалить',
+      toastCopy: 'Скопировано!',
+      toastOtpCopy: 'OTP-код скопирован!',
+      toastNewLive: 'Живой адрес готов',
+      toastNewDemo: 'Демо-адрес создан',
+      toastBurn: 'Адрес уничтожен, создан новый',
+      toastMailIn: 'Получено новое письмо!',
+      toastCleared: 'Входящие очищены',
+      toastApiFallback: 'API недоступен — включен Демо-режим',
+      toastApiOk: 'Mail.tm API доступен',
+      toastRestored: 'Адрес восстановлен',
+      toastTagSaved: 'Тег сохранен',
+      toastPrefixErr: 'Минимум 3 латинских символа/цифры',
+      toastPrefixTaken: 'Такой адрес уже занят',
+      toastExported: 'JSON-бэкап скачан',
+      toastImported: 'История импортирована',
+      toastBadJson: 'Неверный JSON-файл',
+      toastExtended: '+10 минут добавлено',
+      promptTag: 'Введите метку (напр. Instagram, Discord):',
+      confirmWipe: 'Удалить всю историю адресов?',
+      justNow: 'Сейчас',
+      noHtml: 'HTML-версия отсутствует — смотрите вкладку Текст.',
+      currentLabel: 'АКТИВЕН',
+      idName: 'Имя и фамилия',
+      idUser: 'Юзернейм',
+      idBirth: 'Дата рождения',
+      idPass: 'Надежный пароль',
+      idUA: 'User-Agent',
+      modeLive: 'LIVE API',
+      modeDemo: 'DEMO',
+      modeSync: 'SYNC'
+    }
+  };
+
+  /* ==================== CONSTANTS & STATE ==================== */
+  const API_BASE = 'https://api.mail.tm';
+  const STORAGE_KEY = 'tempshield_v3_state';
+  const DEMO_DOMAINS = ['shieldmail.dev', 'vaultnode.io', 'tempbox.az', 'nulltrace.net'];
+  const TTL_DEFAULT = 600; // 10 minutes
+  const CIRCUMFERENCE = 2 * Math.PI * 15; // 94.25
+
+  const defaultPrefs = {
+    lang: 'az',
+    theme: 'emerald',
+    liveApi: true,
+    pollSec: 10,
+    parallax: true,
+    sound: true,
+    soundProfile: 'tactile',
+    vibrate: true,
+    scanlines: true
+  };
+
+  let state = {
+    prefs: { ...defaultPrefs },
+    activeAccount: null, // { address, password, token, id, mode:'live'|'demo', createdAt, label }
+    history: [],
+    messages: [],
+    domains: [...DEMO_DOMAINS],
+    liveAvailable: false,
+    latencyMs: null,
+    lastApiDiag: 'INIT',
+    currentTab: 0,
+    inboxFilter: 'all',
+    selectedMailId: null,
+    modalView: 'body',
+    ttlRemaining: TTL_DEFAULT,
+    ttlTotal: TTL_DEFAULT,
+    pollCounter: 10,
+    identity: null
+  };
+
+  const t = (key) => (I18N[state.prefs.lang] && I18N[state.prefs.lang][key]) || key;
+
+  /* ==================== PERSISTENCE ==================== */
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.prefs) state.prefs = { ...defaultPrefs, ...parsed.prefs };
+        if (Array.isArray(parsed.history)) state.history = parsed.history.slice(0, 60);
+        if (parsed.activeAccount) state.activeAccount = parsed.activeAccount;
+        if (Array.isArray(parsed.messages)) state.messages = parsed.messages.slice(0, 80);
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        prefs: state.prefs,
+        activeAccount: state.activeAccount,
+        history: state.history.slice(0, 60),
+        messages: state.messages.slice(0, 80)
+      }));
+    } catch (e) {}
+  }
+
+  /* ==================== AUDIO & HAPTICS (TACTILE DSP v2) ==================== */
+  const SOUND_PROFILES = {
+    stealth: { master: 0.42, lpHz: 4200, reverbMix: 0.12 },
+    tactile: { master: 0.80, lpHz: 6000, reverbMix: 0.20 },
+    studio:  { master: 0.96, lpHz: 8400, reverbMix: 0.30 }
+  };
+
+  let audioBus = null;
+
+  function createNoiseBuffers(ctx) {
+    // Crisp white buffer (0.35s) for micro-transients
+    const wLen = Math.floor(ctx.sampleRate * 0.35);
+    const whiteBuf = ctx.createBuffer(1, wLen, ctx.sampleRate);
+    const wData = whiteBuf.getChannelData(0);
+    for (let i = 0; i < wLen; i++) wData[i] = Math.random() * 2 - 1;
+
+    // Warm pink noise buffer (0.7s, Paul Kellet filter)
+    const pLen = Math.floor(ctx.sampleRate * 0.7);
+    const pinkBuf = ctx.createBuffer(1, pLen, ctx.sampleRate);
+    const pData = pinkBuf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < pLen; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      pData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+      b6 = white * 0.115926;
+    }
+
+    // Subtle stereo micro-room impulse response (0.22s matte enclosure)
+    const irLen = Math.floor(ctx.sampleRate * 0.22);
+    const irBuf = ctx.createBuffer(2, irLen, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = irBuf.getChannelData(ch);
+      let prev = 0;
+      for (let i = 0; i < irLen; i++) {
+        const env = Math.pow(1 - i / irLen, 3.4);
+        const n = (Math.random() * 2 - 1);
+        prev = prev * 0.62 + n * 0.38;
+        d[i] = prev * env * 0.55;
+      }
+    }
+    return { whiteBuf, pinkBuf, irBuf };
+  }
+
+  function applySoundProfileBus() {
+    if (!audioBus) return;
+    const p = SOUND_PROFILES[state.prefs.soundProfile] || SOUND_PROFILES.tactile;
+    const now = audioBus.ctx.currentTime;
+    audioBus.master.gain.setTargetAtTime(p.master, now, 0.02);
+    audioBus.lp.frequency.setTargetAtTime(p.lpHz, now, 0.02);
+    audioBus.wet.gain.setTargetAtTime(p.reverbMix, now, 0.02);
+  }
+
+  function getAudioBus() {
+    if (!audioBus) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      const ctx = new AC();
+      const { whiteBuf, pinkBuf, irBuf } = createNoiseBuffers(ctx);
+
+      const dry = ctx.createGain();
+      dry.gain.value = 1.0;
+
+      const wet = ctx.createGain();
+      wet.gain.value = 0.20;
+
+      const conv = ctx.createConvolver();
+      conv.buffer = irBuf;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 6000;
+      lp.Q.value = 0.55;
+
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.knee.value = 18;
+      comp.ratio.value = 4;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.14;
+
+      const master = ctx.createGain();
+      master.gain.value = 0.80;
+
+      dry.connect(lp);
+      wet.connect(conv);
+      conv.connect(lp);
+      lp.connect(comp);
+      comp.connect(master);
+      master.connect(ctx.destination);
+
+      audioBus = { ctx, dry, wet, lp, comp, master, whiteBuf, pinkBuf };
+      applySoundProfileBus();
+    }
+    if (audioBus.ctx.state === 'suspended') {
+      audioBus.ctx.resume().catch(() => {});
+    }
+    return audioBus;
+  }
+
+  // Unlock Web Audio cleanly on first user gesture (Android WebView friendly)
+  ['pointerdown', 'touchstart'].forEach(ev => {
+    document.addEventListener(ev, () => {
+      if (state.prefs.sound) {
+        try { getAudioBus(); } catch (e) {}
+      }
+    }, { once: true, passive: true });
+  });
+
+  function jitter(pct = 0.045) {
+    return 1 + (Math.random() * 2 - 1) * pct;
+  }
+
+  function routeOut(bus, node, wetAmt = 0) {
+    node.connect(bus.dry);
+    if (wetAmt > 0) {
+      const send = bus.ctx.createGain();
+      send.gain.value = wetAmt;
+      node.connect(send);
+      send.connect(bus.wet);
+    }
+  }
+
+  function withPan(ctx, panVal) {
+    if (panVal !== 0 && typeof ctx.createStereoPanner === 'function') {
+      const p = ctx.createStereoPanner();
+      p.pan.value = Math.max(-1, Math.min(1, panVal));
+      return p;
+    }
+    return null;
+  }
+
+  function noiseBurst(bus, start, dur, freq, q, peak, opts = {}) {
+    const { type = 'bandpass', pink = false, endFreq = null, attack = 0.0015, wet = 0, pan = 0 } = opts;
+    const ctx = bus.ctx;
+    const src = ctx.createBufferSource();
+    src.buffer = pink ? bus.pinkBuf : bus.whiteBuf;
+    const maxOffset = Math.max(0.01, src.buffer.duration - dur - 0.02);
+    const offset = Math.random() * maxOffset;
+
+    const flt = ctx.createBiquadFilter();
+    flt.type = type;
+    flt.Q.value = q;
+    flt.frequency.setValueAtTime(freq, start);
+    if (endFreq !== null) flt.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), start + dur);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.linearRampToValueAtTime(peak, start + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+    const panner = withPan(ctx, pan);
+    if (panner) {
+      src.connect(flt).connect(g).connect(panner);
+      routeOut(bus, panner, wet);
+    } else {
+      src.connect(flt).connect(g);
+      routeOut(bus, g, wet);
+    }
+    src.start(start, offset, dur + 0.02);
+  }
+
+  function bodyTone(bus, start, fStart, fEnd, dur, peak, opts = {}) {
+    const { oscType = 'sine', attack = 0.002, lpHz = null, wet = 0, pan = 0 } = opts;
+    const ctx = bus.ctx;
+    const osc = ctx.createOscillator();
+    osc.type = oscType;
+    osc.frequency.setValueAtTime(fStart, start);
+    if (fEnd !== fStart) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(24, fEnd), start + dur);
+    }
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.linearRampToValueAtTime(peak, start + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+    let tail = g;
+    if (lpHz) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(lpHz, start);
+      osc.connect(f).connect(g);
+    } else {
+      osc.connect(g);
+    }
+
+    const panner = withPan(ctx, pan);
+    if (panner) {
+      tail.connect(panner);
+      routeOut(bus, panner, wet);
+    } else {
+      routeOut(bus, tail, wet);
+    }
+    osc.start(start);
+    osc.stop(start + dur + 0.025);
+  }
+
+  function glassNote(bus, start, freq, dur, peak, wet = 0.45) {
+    // Warm damped acoustic partial stack
+    const partials = [
+      [1.00, 1.00, 1.00],
+      [2.00, 0.24, 0.55],
+      [3.005, 0.07, 0.30]
+    ];
+    partials.forEach(([ratio, amp, decayScale]) => {
+      bodyTone(bus, start, freq * ratio, freq * ratio * 0.996, dur * decayScale, peak * amp, {
+        oscType: 'sine',
+        attack: 0.0035,
+        lpHz: 2800,
+        wet
+      });
+    });
+  }
+
+  function sfx(type) {
+    if (!state.prefs.sound) return;
+    try {
+      const bus = getAudioBus();
+      if (!bus) return;
+      const now = bus.ctx.currentTime;
+
+      if (type === 'tap') {
+        // Matte ceramic keycap click + tiny damped woody body
+        noiseBurst(bus, now, 0.011, 2350 * jitter(0.05), 2.1, 0.14, { attack: 0.001, wet: 0.05 });
+        bodyTone(bus, now, 185 * jitter(0.04), 84, 0.024, 0.13, { attack: 0.0015 });
+        bodyTone(bus, now, 360 * jitter(0.04), 190, 0.012, 0.032, { attack: 0.001 });
+      } else if (type === 'tab') {
+        // Deeper magnetic detent for sliding between pages
+        noiseBurst(bus, now, 0.018, 1380 * jitter(0.04), 1.3, 0.09, { pink: true, attack: 0.002, wet: 0.08 });
+        bodyTone(bus, now, 148 * jitter(0.03), 68, 0.032, 0.14, { attack: 0.002 });
+      } else if (type === 'toggle_on') {
+        // Precision two-stage relay latch ON
+        noiseBurst(bus, now, 0.009, 1650, 2.2, 0.10, { attack: 0.001 });
+        noiseBurst(bus, now + 0.018, 0.012, 2650, 2.4, 0.13, { attack: 0.001, wet: 0.12 });
+        bodyTone(bus, now + 0.017, 250, 145, 0.024, 0.09, { attack: 0.0015 });
+      } else if (type === 'toggle_off') {
+        // Muted relay release OFF
+        noiseBurst(bus, now, 0.009, 1950, 2.0, 0.09, { attack: 0.001 });
+        noiseBurst(bus, now + 0.016, 0.013, 1180, 1.8, 0.10, { attack: 0.0015, wet: 0.08 });
+        bodyTone(bus, now + 0.015, 165, 86, 0.026, 0.10, { attack: 0.0015 });
+      } else if (type === 'copy') {
+        // Titanium glass confirmation: whisper detent + muted fifth interval
+        noiseBurst(bus, now, 0.009, 2500, 2.4, 0.075, { attack: 0.001, wet: 0.10 });
+        glassNote(bus, now + 0.004, 659.25, 0.13, 0.07, 0.35);    // E5
+        glassNote(bus, now + 0.034, 987.77, 0.19, 0.055, 0.45);   // B5
+      } else if (type === 'gen') {
+        // Cipher tumbler: 4 muted mechanical micro-detents panning L->R + warm lock chord
+        const freqs = [960, 1240, 1580, 1920];
+        freqs.forEach((fq, i) => {
+          const ts = now + i * 0.026;
+          const pan = -0.35 + i * 0.23;
+          noiseBurst(bus, ts, 0.011, fq * jitter(0.03), 2.5, 0.085 + i * 0.01, { attack: 0.001, pan, wet: 0.08 });
+          bodyTone(bus, ts, 165 + i * 24, 96, 0.018, 0.055, { attack: 0.001, pan });
+        });
+        const lockT = now + 0.11;
+        bodyTone(bus, lockT, 146.83, 145.5, 0.28, 0.11, { attack: 0.005, lpHz: 750, wet: 0.32 }); // D3
+        bodyTone(bus, lockT + 0.008, 220.0, 218.5, 0.26, 0.08, { attack: 0.005, lpHz: 950, wet: 0.38 }); // A3
+        bodyTone(bus, lockT + 0.016, 293.66, 292.0, 0.24, 0.045, { attack: 0.006, lpHz: 1150, wet: 0.44 }); // D4
+      } else if (type === 'ping') {
+        // Deep encrypted glass chime (new email / OTP arrival)
+        glassNote(bus, now, 349.23, 0.46, 0.11, 0.48);           // F4 warm core
+        glassNote(bus, now + 0.012, 523.25, 0.42, 0.08, 0.52);   // C5 fifth bloom
+        glassNote(bus, now + 0.115, 698.46, 0.38, 0.036, 0.65);  // F5 distant echo
+      } else if (type === 'burn') {
+        // Controlled pneumatic purge: breaker snap + pink lowpass drop + weighted sub drop
+        noiseBurst(bus, now, 0.014, 2100, 1.8, 0.15, { attack: 0.001 });
+        noiseBurst(bus, now + 0.01, 0.36, 1700, 1.35, 0.24, {
+          pink: true, type: 'lowpass', endFreq: 115, attack: 0.006, wet: 0.28
+        });
+        bodyTone(bus, now + 0.008, 132, 38, 0.33, 0.20, { attack: 0.005, lpHz: 280, wet: 0.16 });
+        bodyTone(bus, now + 0.008, 264, 76, 0.24, 0.075, { attack: 0.005, lpHz: 520, wet: 0.16 });
+      } else if (type === 'error') {
+        // Calm muted double knock
+        bodyTone(bus, now, 162, 92, 0.055, 0.16, { attack: 0.002, lpHz: 360 });
+        noiseBurst(bus, now, 0.014, 620, 1.5, 0.06, { pink: true });
+        bodyTone(bus, now + 0.082, 128, 74, 0.075, 0.18, { attack: 0.002, lpHz: 300 });
+        noiseBurst(bus, now + 0.082, 0.016, 480, 1.5, 0.06, { pink: true });
+      }
+    } catch (e) {}
+  }
+
+  function setSoundProfile(profile) {
+    if (!SOUND_PROFILES[profile]) return;
+    state.prefs.soundProfile = profile;
+    document.querySelectorAll('[data-snd-btn]').forEach(b => {
+      b.classList.toggle('active', b.dataset.sndBtn === profile);
+    });
+    applySoundProfileBus();
+    saveState();
+    sfx('copy');
+    haptic(8);
+  }
+
+  function previewSfx(type) {
+    if (!state.prefs.sound) {
+      state.prefs.sound = true;
+      const chk = document.getElementById('chk-sound');
+      if (chk) chk.checked = true;
+      const ex = document.getElementById('sound-extra');
+      if (ex) ex.style.opacity = '1';
+      saveState();
+    }
+    sfx(type);
+    haptic(type === 'burn' ? [18, 30, 18] : type === 'ping' ? [12, 20, 12] : 8);
+  }
+
+  function haptic(pattern = 10) {
+    if (!state.prefs.vibrate) return;
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (e) {}
+  }
+
+  /* ==================== HELPERS ==================== */
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function randStr(len = 10) {
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    const arr = new Uint8Array(len);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+    else for (let i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 256);
+    return Array.from(arr, b => chars[b % chars.length]).join('');
+  }
+
+  function hexId(len = 6) {
+    return '0x' + Math.floor(Math.random() * Math.pow(16, len)).toString(16).padStart(len, '0').toUpperCase();
+  }
+
+  function formatTime(iso) {
+    if (!iso) return t('justNow');
+    const d = new Date(iso);
+    const diff = (Date.now() - d.getTime()) / 1000;
+    if (diff < 60) return t('justNow');
+    if (diff < 3600) return `${Math.floor(diff / 60)}m`;
+    if (diff < 86400) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  }
+
+  function extractOTP(text) {
+    if (!text) return null;
+    const s = String(text);
+    const patterns = [
+      /(?:code|kod|otp|pin|token|təsdiq|код|пароль|verification)[^\dA-Z]{0,18}(\d{4,8})\b/i,
+      /\bG-(\d{6})\b/i,
+      /#([A-Z0-9]{4,6}-[A-Z0-9]{1,4})\b/,
+      /\b(\d{6})\b/,
+      /\b(\d{4,5})\b/
+    ];
+    for (const re of patterns) {
+      const m = s.match(re);
+      if (m && m[1]) {
+        const val = m[1];
+        if (!/^(19|20)\d{2}$/.test(val)) return val;
+      }
+    }
+    return null;
+  }
+
+  const TOAST_ICONS = {
+    ok: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    amber: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    crimson: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+  };
+  let toastTimer = null;
+  function showToast(msg, variant = 'ok') {
+    const el = document.getElementById('toast');
+    const txt = document.getElementById('toast-msg');
+    const ic = document.getElementById('toast-icon');
+    txt.textContent = msg;
+    if (ic) ic.innerHTML = TOAST_ICONS[variant] || TOAST_ICONS.ok;
+    el.className = 'toast show' + (variant === 'amber' ? ' amber' : variant === 'crimson' ? ' crimson' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  async function copyText(text, msg) {
+    if (!text) return;
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (e) {}
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch (e) {}
+    }
+    sfx('copy');
+    haptic(12);
+    showToast(msg || t('toastCopy'));
+  }
+
+  /* Scramble / Decrypt Text Animation */
+  let scrambleFrame = null;
+  function scrambleText(el, targetEmail) {
+    if (!targetEmail) { el.textContent = '---'; return; }
+    cancelAnimationFrame(scrambleFrame);
+    const glyphs = '0123456789ABCDEF#$%&@*';
+    const len = targetEmail.length;
+    const totalFrames = 18;
+    let frame = 0;
+
+    function tick() {
+      frame++;
+      const revealCount = Math.floor((frame / totalFrames) * len);
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        if (i < revealCount || targetEmail[i] === '@') out += targetEmail[i];
+        else out += glyphs[Math.floor(Math.random() * glyphs.length)];
+      }
+      if (frame < totalFrames) {
+        el.textContent = out;
+        scrambleFrame = requestAnimationFrame(tick);
+      } else {
+        const parts = targetEmail.split('@');
+        if (parts.length === 2) {
+          el.innerHTML = `${escapeHtml(parts[0])}<span class="domain-part">@${escapeHtml(parts[1])}</span>`;
+        } else {
+          el.textContent = targetEmail;
+        }
+      }
+    }
+    tick();
+  }
+
+  /* Ripple binding */
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('.btn');
+    if (!btn) return;
+    const r = btn.getBoundingClientRect();
+    const span = document.createElement('span');
+    const size = Math.max(r.width, r.height);
+    span.className = 'ripple';
+    span.style.width = span.style.height = size + 'px';
+    span.style.left = (e.clientX - r.left - size / 2) + 'px';
+    span.style.top = (e.clientY - r.top - size / 2) + 'px';
+    btn.appendChild(span);
+    setTimeout(() => span.remove(), 580);
+  }, { passive: true });
+
+  /* Safe delegated click handlers for dynamic data-* items */
+  document.addEventListener('click', (e) => {
+    const otpEl = e.target.closest('[data-copy-otp]');
+    if (otpEl) {
+      e.stopPropagation();
+      copyText(otpEl.getAttribute('data-copy-otp'), t('toastOtpCopy'));
+      return;
+    }
+    const copyEl = e.target.closest('[data-copy-text]');
+    if (copyEl) {
+      e.stopPropagation();
+      copyText(copyEl.getAttribute('data-copy-text'), t('toastCopy'));
+      return;
+    }
+    const mailEl = e.target.closest('[data-open-mail]');
+    if (mailEl) {
+      openMail(mailEl.getAttribute('data-open-mail'));
+    }
+  });
+
+  /* ==================== THEME & I18N ==================== */
+  function setTheme(theme) {
+    state.prefs.theme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.content = theme === 'amber' ? '#080604' : theme === 'violet' ? '#06050a' : '#050706';
+    }
+    document.querySelectorAll('[data-theme-btn]').forEach(b => {
+      b.classList.toggle('active', b.dataset.themeBtn === theme);
+    });
+    saveState();
+    sfx('tap');
+    haptic(8);
+  }
+
+  function setLanguage(lang) {
+    state.prefs.lang = lang;
+    document.documentElement.lang = lang;
+    document.getElementById('lang-az').classList.toggle('active', lang === 'az');
+    document.getElementById('lang-ru').classList.toggle('active', lang === 'ru');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (I18N[lang][k]) el.textContent = I18N[lang][k];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const k = el.getAttribute('data-i18n-placeholder');
+      if (I18N[lang][k]) el.placeholder = I18N[lang][k];
+    });
+
+    updateStatusUI();
+    renderInbox();
+    renderHistory();
+    renderLatestSlot();
+    renderIdentity();
+    saveState();
+    sfx('tap');
+  }
+
+  function togglePref(key, val) {
+    state.prefs[key] = val;
+    if (key === 'scanlines') document.body.classList.toggle('no-scanlines', !val);
+    if (key === 'parallax' && !val) resetTilt();
+    if (key === 'sound') {
+      const ex = document.getElementById('sound-extra');
+      if (ex) ex.style.opacity = val ? '1' : '0.45';
+    }
+    saveState();
+    if (key === 'sound' && val) sfx('toggle_on');
+    else if (key !== 'sound') sfx(val ? 'toggle_on' : 'toggle_off');
+    haptic(8);
+  }
+
+  /* ==================== LIVE API (mail.tm) WITH FALLBACK ==================== */
+  async function apiFetch(path, opts = {}, timeoutMs = 6500) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const t0 = performance.now();
+    try {
+      const res = await fetch(API_BASE + path, { ...opts, signal: controller.signal });
+      state.latencyMs = Math.round(performance.now() - t0);
+      return res;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function formatApiError(e) {
+    if (!e) return 'UNKNOWN';
+    if (e.name === 'AbortError') return 'TIMEOUT (>6.5s)';
+    if (String(e.message || '').startsWith('HTTP ')) return String(e.message);
+    if (e.name === 'TypeError') {
+      const p = window.location.protocol;
+      if (p === 'content:' || p === 'file:') return 'CORS / BLOCKED (' + p + '//)';
+      return 'NETWORK / CORS';
+    }
+    return String(e.message || e.name || 'ERROR').slice(0, 42);
+  }
+
+  async function fetchDomains() {
+    if (!state.prefs.liveApi) {
+      state.liveAvailable = false;
+      state.lastApiDiag = 'DISABLED (DEMO)';
+      state.domains = [...DEMO_DOMAINS];
+      populateDomains();
+      return false;
+    }
+    try {
+      const res = await apiFetch('/domains');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : (data['hydra:member'] || []);
+      const active = list.filter(d => d.isActive !== false && !d.isPrivate).map(d => d.domain);
+      if (active.length) {
+        state.domains = active;
+        state.liveAvailable = true;
+        state.lastApiDiag = 'OK • ' + active.length + ' domains • ' + (state.latencyMs ?? '?') + ' ms';
+        populateDomains();
+        return true;
+      }
+      throw new Error('NO DOMAINS');
+    } catch (e) {
+      state.liveAvailable = false;
+      state.lastApiDiag = formatApiError(e);
+      state.domains = [...DEMO_DOMAINS];
+      populateDomains();
+      return false;
+    }
+  }
+
+  function populateDomains() {
+    const sel = document.getElementById('domain-select');
+    sel.innerHTML = '';
+    state.domains.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d;
+      opt.textContent = d;
+      sel.appendChild(opt);
+    });
+  }
+
+  async function createLiveAccount(customPrefix = null, chosenDomain = null) {
+    const ok = await fetchDomains();
+    if (!ok) return { error: 'offline' };
+    const domain = chosenDomain && state.domains.includes(chosenDomain)
+      ? chosenDomain
+      : state.domains[Math.floor(Math.random() * state.domains.length)];
+    const user = customPrefix ? customPrefix.toLowerCase().replace(/[^a-z0-9._-]/g, '') : ('ts' + randStr(8));
+    const address = `${user}@${domain}`;
+    const password = randStr(16);
+
+    try {
+      const cRes = await apiFetch('/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address, password })
+      });
+      if (cRes.status === 422) return { error: 'taken' };
+      if (!cRes.ok) return { error: 'http_' + cRes.status };
+      const acc = await cRes.json();
+
+      const tRes = await apiFetch('/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address, password })
+      });
+      if (!tRes.ok) return { error: 'token' };
+      const tok = await tRes.json();
+
+      return {
+        account: {
+          id: acc.id || hexId(8),
+          address,
+          password,
+          token: tok.token,
+          mode: 'live',
+          createdAt: new Date().toISOString(),
+          label: ''
+        }
+      };
+    } catch (e) {
+      state.lastApiDiag = formatApiError(e);
+      return { error: 'offline' };
+    }
+  }
+
+  function createDemoAccount(customPrefix = null, chosenDomain = null) {
+    const domain = chosenDomain || DEMO_DOMAINS[Math.floor(Math.random() * DEMO_DOMAINS.length)];
+    const user = customPrefix ? customPrefix.toLowerCase().replace(/[^a-z0-9._-]/g, '') : ('node_' + randStr(6));
+    return {
+      id: hexId(8),
+      address: `${user}@${domain}`,
+      password: '',
+      token: '',
+      mode: 'demo',
+      createdAt: new Date().toISOString(),
+      label: ''
+    };
+  }
+
+  function pushToHistory(acc) {
+    if (!acc) return;
+    state.history = state.history.filter(h => h.address !== acc.address);
+    state.history.unshift({ ...acc });
+    state.history = state.history.slice(0, 50);
+  }
+
+  async function generateNewAddress(customPrefix = null, chosenDomain = null, silent = false) {
+    const icon = document.getElementById('gen-icon');
+    if (icon) icon.classList.add('spin');
+    setModeChip('connecting');
+    sfx('gen');
+    haptic([12, 24, 12]);
+
+    let newAcc = null;
+    if (state.prefs.liveApi) {
+      const res = await createLiveAccount(customPrefix, chosenDomain);
+      if (res.account) {
+        newAcc = res.account;
+        if (!silent) showToast(t('toastNewLive'));
+      } else if (res.error === 'taken') {
+        if (icon) icon.classList.remove('spin');
+        updateStatusUI();
+        sfx('error');
+        showToast(t('toastPrefixTaken'), 'amber');
+        return;
+      } else {
+        newAcc = createDemoAccount(customPrefix, chosenDomain);
+        state.liveAvailable = false;
+        if (!silent) showToast(t('toastApiFallback'), 'amber');
+      }
+    } else {
+      newAcc = createDemoAccount(customPrefix, chosenDomain);
+      if (!silent) showToast(t('toastNewDemo'), 'amber');
+    }
+
+    if (icon) icon.classList.remove('spin');
+    state.activeAccount = newAcc;
+    state.messages = [];
+    state.ttlRemaining = TTL_DEFAULT;
+    state.ttlTotal = TTL_DEFAULT;
+    state.pollCounter = state.prefs.pollSec || 10;
+    pushToHistory(newAcc);
+    saveState();
+
+    document.getElementById('session-id').textContent = 'SID: ' + hexId(4);
+    scrambleText(document.getElementById('email-display'), newAcc.address);
+    updateStatusUI();
+    renderInbox();
+    renderHistory();
+    renderLatestSlot();
+  }
+
+  async function burnAddress() {
+    sfx('burn');
+    haptic([25, 45, 25]);
+    const card = document.getElementById('vault-card');
+    card.classList.add('burning');
+    // Also remove current live account silently if desired
+    const oldAcc = state.activeAccount;
+    if (oldAcc && oldAcc.mode === 'live' && oldAcc.token && oldAcc.id) {
+      apiFetch('/accounts/' + oldAcc.id, {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + oldAcc.token }
+      }).catch(() => {});
+    }
+    state.history = state.history.filter(h => !oldAcc || h.address !== oldAcc.address);
+    setTimeout(async () => {
+      card.classList.remove('burning');
+      await generateNewAddress(null, null, true);
+      showToast(t('toastBurn'), 'crimson');
+    }, 340);
+  }
+
+  function toggleCustomDrawer() {
+    sfx('tap');
+    haptic(8);
+    document.getElementById('custom-drawer').classList.toggle('open');
+  }
+
+  async function applyCustomAddress() {
+    const raw = document.getElementById('custom-prefix').value.trim();
+    const cleaned = raw.toLowerCase().replace(/[^a-z0-9._-]/g, '');
+    if (cleaned.length < 3) {
+      sfx('error');
+      haptic([18, 25, 18]);
+      showToast(t('toastPrefixErr'), 'amber');
+      return;
+    }
+    const domain = document.getElementById('domain-select').value;
+    document.getElementById('custom-drawer').classList.remove('open');
+    await generateNewAddress(cleaned, domain);
+  }
+
+  function copyCurrentEmail() {
+    if (!state.activeAccount) return;
+    copyText(state.activeAccount.address, t('toastCopy'));
+    const hint = document.getElementById('copy-hint');
+    const orig = t('tapToCopy');
+    hint.textContent = '✓ COPIED';
+    hint.style.color = 'var(--accent)';
+    setTimeout(() => {
+      hint.textContent = orig;
+      hint.style.color = '';
+    }, 1200);
+  }
+
+  /* ==================== POLLING & MESSAGES ==================== */
+  async function checkInbox(manual = false) {
+    if (!state.activeAccount) return;
+    const icon = document.getElementById('radar-refresh-icon');
+    if (manual && icon) icon.classList.add('spin');
+
+    if (state.activeAccount.mode !== 'live' || !state.activeAccount.token) {
+      if (manual) {
+        setTimeout(() => { if (icon) icon.classList.remove('spin'); }, 450);
+        sfx('tap');
+        showToast(t('radarDemo'), 'amber');
+      }
+      return;
+    }
+
+    try {
+      const res = await apiFetch('/messages', {
+        headers: { Authorization: 'Bearer ' + state.activeAccount.token }
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const items = Array.isArray(data) ? data : (data['hydra:member'] || []);
+
+      let added = 0;
+      const existingMap = new Map(state.messages.map(m => [m.id, m]));
+      items.forEach(item => {
+        if (!existingMap.has(item.id)) {
+          added++;
+          const fromObj = item.from || {};
+          const msg = {
+            id: item.id,
+            sender: fromObj.name ? `${fromObj.name} <${fromObj.address || ''}>` : (fromObj.address || 'unknown'),
+            senderAddr: fromObj.address || 'unknown',
+            subject: item.subject || '(no subject)',
+            preview: item.intro || '',
+            body: item.intro || '',
+            html: '',
+            raw: JSON.stringify(item, null, 2),
+            time: item.createdAt || new Date().toISOString(),
+            unread: !item.seen,
+            otp: extractOTP(`${item.subject || ''} ${item.intro || ''}`),
+            fetchedFull: false
+          };
+          state.messages.unshift(msg);
+        }
+      });
+
+      if (added > 0) {
+        state.messages.sort((a, b) => new Date(b.time) - new Date(a.time));
+        sfx('ping');
+        haptic([18, 30, 18]);
+        showToast(t('toastMailIn'));
+        saveState();
+      }
+      state.liveAvailable = true;
+      updateStatusUI();
+      renderInbox();
+      renderLatestSlot();
+    } catch (e) {
+      if (manual) showToast(t('toastApiFallback'), 'amber');
+    } finally {
+      if (manual && icon) setTimeout(() => icon.classList.remove('spin'), 300);
+    }
+  }
+
+  function manualRefresh() {
+    state.pollCounter = state.prefs.pollSec || 10;
+    checkInbox(true);
+  }
+
+  /* Demo Message Simulator (works offline & great for TikTok demos!) */
+  function simulateEmail() {
+    const azSamples = [
+      {
+        sender: 'Discord Security <noreply@discord.com>',
+        senderAddr: 'noreply@discord.com',
+        subject: 'Discord təsdiq kodunuz: 749218',
+        body: 'Salam!\n\nHesabınıza yeni cihazdan (Android WebView) giriş təsdiqləndi.\nTəsdiq kodunuz: 749218\n\nƏgər bu siz deyilsinizsə, şifrənizi dəyişin.'
+      },
+      {
+        sender: 'Instagram <security@mail.instagram.com>',
+        senderAddr: 'security@mail.instagram.com',
+        subject: 'Giriş kodu — 482910',
+        body: 'İnstagram hesabınızı təsdiqləmək üçün bu 6 rəqəmli kodu daxil edin:\n\n482910\n\nKod 10 dəqiqə ərzində etibarlıdır.'
+      },
+      {
+        sender: 'GitHub <noreply@github.com>',
+        senderAddr: 'noreply@github.com',
+        subject: 'Sudo mode OTP: #8942-X',
+        body: 'A request to verify your developer identity was triggered.\n\nVerification Token: #8942-X\nOrigin: Baku // Encrypted Session'
+      },
+      {
+        sender: 'Steam Guard <noreply@steampowered.com>',
+        senderAddr: 'noreply@steampowered.com',
+        subject: 'Steam Guard təsdiq sorğusu',
+        body: 'Yeni brauzer üçün giriş kodunuz:\n\n851403\n\nBu kodu heç kimlə paylaşmayın.'
+      }
+    ];
+    const ruSamples = [
+      {
+        sender: 'Discord Security <noreply@discord.com>',
+        senderAddr: 'noreply@discord.com',
+        subject: 'Код подтверждения Discord: 749218',
+        body: 'Привет!\n\nЗафиксирован вход с нового устройства (Android).\nВаш одноразовый код: 749218\n\nНикому не сообщайте этот код.'
+      },
+      {
+        sender: 'Instagram <security@mail.instagram.com>',
+        senderAddr: 'security@mail.instagram.com',
+        subject: 'Код входа — 482910',
+        body: 'Введите этот 6-значный код для подтверждения аккаунта:\n\n482910\n\nСрок действия — 10 минут.'
+      },
+      {
+        sender: 'GitHub <noreply@github.com>',
+        senderAddr: 'noreply@github.com',
+        subject: 'Verification token: #8942-X',
+        body: 'Запрошен доступ к защищенному разделу репозитория.\n\nТокен подтверждения: #8942-X\nIP: Masked via Proxy Node'
+      },
+      {
+        sender: 'Steam Guard <noreply@steampowered.com>',
+        senderAddr: 'noreply@steampowered.com',
+        subject: 'Вход в аккаунт Steam Guard',
+        body: 'Код для авторизации с нового устройства:\n\n851403\n\nЕсли это были не вы, смените пароль.'
+      }
+    ];
+
+    const pool = state.prefs.lang === 'ru' ? ruSamples : azSamples;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const msg = {
+      id: 'sim_' + Date.now() + '_' + randStr(4),
+      sender: pick.sender,
+      senderAddr: pick.senderAddr,
+      subject: pick.subject,
+      preview: pick.body.replace(/\s+/g, ' ').slice(0, 90),
+      body: pick.body,
+      html: `<div style="font-family:sans-serif;padding:18px;background:#0f1512;color:#ecf7f1;border-radius:12px;border:1px solid #00ffa355;"><h3 style="margin:0 0 8px;color:#00ffa3;">${escapeHtml(pick.subject)}</h3><p style="font-size:14px;line-height:1.5;color:#cbd5e1;white-space:pre-line;">${escapeHtml(pick.body)}</p></div>`,
+      raw: JSON.stringify({
+        'Return-Path': `<${pick.senderAddr}>`,
+        'To': state.activeAccount ? state.activeAccount.address : 'demo@shieldmail.dev',
+        'X-TempShield-Mode': 'SIMULATION',
+        'Subject': pick.subject,
+        'Date': new Date().toUTCString(),
+        'Content-Type': 'text/plain; charset=UTF-8'
+      }, null, 2),
+      time: new Date().toISOString(),
+      unread: true,
+      otp: extractOTP(`${pick.subject} ${pick.body}`),
+      fetchedFull: true
+    };
+
+    state.messages.unshift(msg);
+    sfx('ping');
+    haptic([18, 30, 18]);
+    showToast(t('toastMailIn'));
+    saveState();
+    renderInbox();
+    renderLatestSlot();
+    updateStatusUI();
+  }
+
+  /* ==================== RENDERING ==================== */
+  function setModeChip(mode) {
+    const chip = document.getElementById('mode-chip');
+    const txt = document.getElementById('mode-text');
+    chip.className = 'mode-chip';
+    if (mode === 'connecting') {
+      chip.classList.add('connecting');
+      txt.textContent = t('modeSync');
+    } else if (mode === 'live') {
+      txt.textContent = t('modeLive');
+    } else {
+      chip.classList.add('demo');
+      txt.textContent = t('modeDemo');
+    }
+  }
+
+  function updateStatusUI() {
+    const acc = state.activeAccount;
+    const isLive = acc && acc.mode === 'live' && state.liveAvailable;
+    setModeChip(isLive ? 'live' : 'demo');
+
+    const eng = document.getElementById('tel-engine');
+    eng.textContent = isLive ? 'LIVE API' : 'DEMO';
+    eng.className = 'tel-v ' + (isLive ? 'ok' : 'warn');
+
+    document.getElementById('tel-latency').textContent = state.latencyMs !== null && isLive ? `${state.latencyMs} ms` : 'LOCAL';
+    document.getElementById('tel-msgs').textContent = String(state.messages.length);
+
+    const unreadCount = state.messages.filter(m => m.unread).length;
+    const badge = document.getElementById('nav-badge');
+    if (unreadCount > 0) {
+      badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+      badge.classList.add('show');
+    } else {
+      badge.classList.remove('show');
+    }
+
+    const rScope = document.getElementById('radar-scope');
+    const rTitle = document.getElementById('radar-title');
+    const rSub = document.getElementById('radar-sub');
+    const rBar = document.getElementById('radar-progress');
+    if (state.prefs.pollSec === 0) {
+      rScope.classList.add('paused');
+      rTitle.textContent = t('radarPaused');
+      if (rSub) rSub.textContent = t('radarManual');
+      if (rBar) rBar.style.width = '0%';
+    } else if (isLive) {
+      rScope.classList.remove('paused');
+      rTitle.textContent = t('radarLive');
+    } else {
+      rScope.classList.add('paused');
+      rTitle.textContent = t('radarDemo');
+      if (rSub) rSub.textContent = t('radarOfflineIdle');
+      if (rBar) rBar.style.width = '0%';
+    }
+
+    // API Diagnostic readout
+    const diagWrap = document.getElementById('api-diag');
+    const diagLine = document.getElementById('api-diag-line');
+    const diagNote = document.getElementById('api-diag-note');
+    if (diagWrap && diagLine && diagNote) {
+      const p = window.location.protocol;
+      const isLocalFile = (p === 'content:' || p === 'file:');
+      diagWrap.className = 'api-diag ' + (isLive ? 'ok' : 'warn');
+      diagLine.textContent = t('diagPrefix') + ': ' + (state.lastApiDiag || 'INIT') + ' • ' + p + '//';
+      if (isLocalFile && !isLive) {
+        diagNote.style.display = 'block';
+        diagNote.textContent = t('diagLocalNote');
+      } else {
+        diagNote.style.display = 'none';
+      }
+    }
+
+    // OTP Banner
+    const otpMail = state.messages.find(m => m.otp);
+    const otpBanner = document.getElementById('otp-banner');
+    if (otpMail) {
+      document.getElementById('latest-otp-val').textContent = otpMail.otp;
+      otpBanner.classList.add('visible');
+    } else {
+      otpBanner.classList.remove('visible');
+    }
+  }
+
+  function copyLatestOTP() {
+    const val = document.getElementById('latest-otp-val').textContent;
+    if (val && val !== '------') copyText(val, t('toastOtpCopy'));
+  }
+
+  function mailCardHtml(m) {
+    const initials = (m.senderAddr || m.sender || '?').replace(/[^a-zA-Z0-9]/g, '').slice(0, 2).toUpperCase() || 'TS';
+    const otpHtml = m.otp
+      ? `<div class="mail-otp-pill" data-copy-otp="${escapeHtml(m.otp)}" >
+           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+           <span>${escapeHtml(m.otp)}</span>
+         </div>`
+      : '';
+    return `
+      <div class="mail-card ${m.unread ? 'unread' : ''}" data-open-mail="${escapeHtml(m.id)}" >
+        <div class="mail-avatar">${escapeHtml(initials)}</div>
+        <div class="mail-main">
+          <div class="mail-row-top">
+            <div class="mail-from">${escapeHtml(m.sender)}</div>
+            <div class="mail-time">${escapeHtml(formatTime(m.time))}</div>
+          </div>
+          <div class="mail-subj">${escapeHtml(m.subject)}</div>
+          <div class="mail-preview">${escapeHtml(m.preview || m.body)}</div>
+          ${otpHtml}
+        </div>
+      </div>`;
+  }
+
+  function renderLatestSlot() {
+    const slot = document.getElementById('latest-mail-slot');
+    if (state.messages.length === 0) {
+      slot.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-size:0.78rem;padding:18px 14px;border-style:dashed;">${escapeHtml(t('emptyInboxSub'))}</div>`;
+    } else {
+      slot.innerHTML = mailCardHtml(state.messages[0]);
+    }
+  }
+
+  function setInboxFilter(f) {
+    state.inboxFilter = f;
+    document.querySelectorAll('.chip[data-filter]').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+    sfx('tap');
+    renderInbox();
+  }
+
+  function renderInbox() {
+    const list = document.getElementById('inbox-list');
+    document.getElementById('inbox-count').textContent = String(state.messages.length);
+    const q = (document.getElementById('inbox-search').value || '').trim().toLowerCase();
+
+    const filtered = state.messages.filter(m => {
+      if (state.inboxFilter === 'unread' && !m.unread) return false;
+      if (state.inboxFilter === 'otp' && !m.otp) return false;
+      if (q && !(m.sender + ' ' + m.subject + ' ' + m.body).toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div style="font-weight:700;color:var(--text-secondary);font-size:0.9rem;">${escapeHtml(t('emptyInbox'))}</div>
+          <div style="font-size:0.76rem;max-width:260px;line-height:1.45;">${escapeHtml(t('emptyInboxSub'))}</div>
+        </div>`;
+    } else {
+      list.innerHTML = filtered.map(mailCardHtml).join('');
+    }
+    updateStatusUI();
+  }
+
+  function clearInbox() {
+    sfx('burn');
+    haptic(20);
+    state.messages = [];
+    saveState();
+    renderInbox();
+    renderLatestSlot();
+    showToast(t('toastCleared'));
+  }
+
+  /* ==================== EMAIL READER MODAL ==================== */
+  async function openMail(id) {
+    const m = state.messages.find(x => x.id === id);
+    if (!m) return;
+    sfx('tap');
+    haptic(10);
+    m.unread = false;
+    state.selectedMailId = id;
+    state.modalView = 'body';
+
+    document.getElementById('m-subj').textContent = m.subject;
+    document.getElementById('m-from').textContent = m.sender;
+
+    const otpBar = document.getElementById('m-otp-bar');
+    if (m.otp) {
+      document.getElementById('m-otp-code').textContent = m.otp;
+      otpBar.classList.add('visible');
+    } else {
+      otpBar.classList.remove('visible');
+    }
+
+    document.getElementById('mail-modal').classList.add('open');
+    renderModalContent();
+    renderInbox();
+    renderLatestSlot();
+    saveState();
+
+    // Fetch full live message body if needed
+    if (!m.fetchedFull && state.activeAccount && state.activeAccount.mode === 'live' && state.activeAccount.token) {
+      try {
+        const res = await apiFetch('/messages/' + m.id, {
+          headers: { Authorization: 'Bearer ' + state.activeAccount.token }
+        });
+        if (res.ok) {
+          const full = await res.json();
+          m.body = full.text || m.preview || '';
+          m.html = Array.isArray(full.html) ? full.html.join('\n') : (full.html || '');
+          m.raw = JSON.stringify(full, null, 2);
+          m.otp = extractOTP(`${m.subject} ${m.body}`);
+          m.fetchedFull = true;
+          if (m.otp) {
+            document.getElementById('m-otp-code').textContent = m.otp;
+            otpBar.classList.add('visible');
+          }
+          renderModalContent();
+          renderInbox();
+          renderLatestSlot();
+          saveState();
+        }
+      } catch (e) {}
+    }
+  }
+
+  function setModalView(v) {
+    state.modalView = v;
+    sfx('tap');
+    ['body', 'html', 'raw'].forEach(k => {
+      document.getElementById('mt-' + k).classList.toggle('active', k === v);
+    });
+    renderModalContent();
+  }
+
+  function renderModalContent() {
+    const m = state.messages.find(x => x.id === state.selectedMailId);
+    const wrap = document.getElementById('m-content');
+    if (!m) return;
+    ['body', 'html', 'raw'].forEach(k => {
+      document.getElementById('mt-' + k).classList.toggle('active', k === state.modalView);
+    });
+
+    if (state.modalView === 'body') {
+      wrap.innerHTML = `<div class="modal-text selectable">${escapeHtml(m.body || m.preview || '')}</div>`;
+    } else if (state.modalView === 'html') {
+      if (m.html) {
+        const ifr = document.createElement('iframe');
+        ifr.className = 'mail-iframe';
+        ifr.setAttribute('sandbox', '');
+        ifr.srcdoc = m.html;
+        wrap.innerHTML = '';
+        wrap.appendChild(ifr);
+      } else {
+        wrap.innerHTML = `<div style="color:var(--text-muted);font-size:0.8rem;">${escapeHtml(t('noHtml'))}</div>`;
+      }
+    } else {
+      wrap.innerHTML = `<div class="modal-raw selectable">${escapeHtml(m.raw || '{}')}</div>`;
+    }
+  }
+
+  function closeMailModal() {
+    document.getElementById('mail-modal').classList.remove('open');
+    state.selectedMailId = null;
+    sfx('tap');
+  }
+
+  function backdropClose(e) {
+    if (e.target.id === 'mail-modal') closeMailModal();
+  }
+
+  function copyModalOTP() {
+    const code = document.getElementById('m-otp-code').textContent;
+    if (code) copyText(code, t('toastOtpCopy'));
+  }
+
+  function copyMailBody() {
+    const m = state.messages.find(x => x.id === state.selectedMailId);
+    if (m) copyText(m.body || m.preview || '', t('toastCopy'));
+  }
+
+  async function deleteCurrentMail() {
+    const id = state.selectedMailId;
+    if (!id) return;
+    sfx('burn');
+    haptic(18);
+    if (state.activeAccount && state.activeAccount.mode === 'live' && state.activeAccount.token && !String(id).startsWith('sim_')) {
+      apiFetch('/messages/' + id, {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + state.activeAccount.token }
+      }).catch(() => {});
+    }
+    state.messages = state.messages.filter(x => x.id !== id);
+    closeMailModal();
+    saveState();
+    renderInbox();
+    renderLatestSlot();
+  }
+
+  /* ==================== HISTORY VAULT ==================== */
+  function renderHistory() {
+    const wrap = document.getElementById('history-list');
+    document.getElementById('hist-count').textContent = String(state.history.length);
+    if (state.history.length === 0) {
+      wrap.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          </div>
+          <div style="font-weight:700;color:var(--text-secondary);font-size:0.9rem;">${escapeHtml(t('emptyHistory'))}</div>
+          <div style="font-size:0.76rem;max-width:260px;">${escapeHtml(t('emptyHistorySub'))}</div>
+        </div>`;
+      return;
+    }
+
+    const curAddr = state.activeAccount ? state.activeAccount.address : '';
+    wrap.innerHTML = state.history.map((h, idx) => {
+      const isCur = h.address === curAddr;
+      return `
+        <div class="history-card ${isCur ? 'current' : ''}">
+          <div class="history-meta">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <span class="tag-badge ${h.mode === 'demo' ? 'demo-tag' : ''}">${h.mode === 'live' ? 'LIVE' : 'DEMO'}</span>
+              ${isCur ? `<span class="tag-badge">${escapeHtml(t('currentLabel'))}</span>` : ''}
+              ${h.label ? `<span class="tag-badge" style="color:var(--text-primary);border-color:var(--border-soft);background:rgba(255,255,255,0.06);">${escapeHtml(h.label)}</span>` : ''}
+            </div>
+            <span>${escapeHtml(formatTime(h.createdAt))}</span>
+          </div>
+          <div class="history-addr selectable">${escapeHtml(h.address)}</div>
+          <div class="history-btns">
+            <button class="btn btn-ghost" data-copy-text="${escapeHtml(h.address)}" >${escapeHtml(t('btnCopy'))}</button>
+            ${isCur ? '' : `<button class="btn btn-primary" onclick="restoreHistory(${idx})">${escapeHtml(t('btnRestore'))}</button>`}
+            <button class="btn btn-ghost" onclick="tagHistory(${idx})">${escapeHtml(t('btnTag'))}</button>
+            <button class="btn btn-danger" style="flex:0.45;" onclick="deleteHistory(${idx})">×</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function restoreHistory(idx) {
+    const item = state.history[idx];
+    if (!item) return;
+    state.activeAccount = { ...item };
+    state.messages = [];
+    state.ttlRemaining = TTL_DEFAULT;
+    saveState();
+    scrambleText(document.getElementById('email-display'), item.address);
+    goTab(0);
+    sfx('gen');
+    showToast(t('toastRestored'));
+    if (item.mode === 'live') checkInbox(true);
+    renderHistory();
+    renderInbox();
+    renderLatestSlot();
+  }
+
+  function tagHistory(idx) {
+    const item = state.history[idx];
+    if (!item) return;
+    const val = prompt(t('promptTag'), item.label || '');
+    if (val !== null) {
+      item.label = val.trim().slice(0, 18);
+      if (state.activeAccount && state.activeAccount.address === item.address) {
+        state.activeAccount.label = item.label;
+      }
+      saveState();
+      renderHistory();
+      showToast(t('toastTagSaved'));
+    }
+  }
+
+  function deleteHistory(idx) {
+    state.history.splice(idx, 1);
+    saveState();
+    renderHistory();
+    sfx('tap');
+  }
+
+  function wipeHistory() {
+    if (!confirm(t('confirmWipe'))) return;
+    state.history = state.activeAccount ? [state.activeAccount] : [];
+    saveState();
+    renderHistory();
+    sfx('burn');
+    showToast(t('toastCleared'), 'crimson');
+  }
+
+  function exportVault() {
+    const payload = JSON.stringify({
+      app: 'TempShield',
+      exportedAt: new Date().toISOString(),
+      history: state.history
+    }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tempshield-vault-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(t('toastExported'));
+  }
+
+  function triggerImport() {
+    document.getElementById('import-file').click();
+  }
+
+  function importVault(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        if (!Array.isArray(data.history)) throw new Error('Invalid');
+        const seen = new Set(state.history.map(h => h.address));
+        data.history.forEach(h => {
+          if (h && h.address && !seen.has(h.address)) {
+            state.history.push(h);
+            seen.add(h.address);
+          }
+        });
+        saveState();
+        renderHistory();
+        showToast(t('toastImported'));
+      } catch (err) {
+        sfx('error');
+        showToast(t('toastBadJson'), 'crimson');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
+  /* ==================== TOOLS & UTILITIES ==================== */
+  function toggleLivePref(checked) {
+    state.prefs.liveApi = checked;
+    document.getElementById('chk-live-api').checked = checked;
+    saveState();
+    generateNewAddress();
+  }
+
+  function toggleConnectionMode() {
+    const next = !state.prefs.liveApi;
+    toggleLivePref(next);
+  }
+
+  function updatePollInterval(val) {
+    state.prefs.pollSec = Number(val);
+    state.pollCounter = state.prefs.pollSec;
+    saveState();
+    updateStatusUI();
+    sfx('tap');
+  }
+
+  async function pingApi() {
+    sfx('tap');
+    setModeChip('connecting');
+    const ok = await fetchDomains();
+    updateStatusUI();
+    if (ok) { sfx('copy'); showToast(`${t('toastApiOk')} (${state.latencyMs} ms)`); }
+    else { sfx('error'); showToast(`${t('toastApiFallback')} [${state.lastApiDiag}]`, 'amber'); }
+  }
+
+  /* Identity Generator */
+  function generateIdentity() {
+    const maleFirst = ['Kamran', 'Elvin', 'Murad', 'Orxan', 'Timur', 'Arif', 'Ramil', 'Emil'];
+    const femaleFirst = ['Aysel', 'Nigar', 'Leyla', 'Sabina', 'Gunel', 'Fidan'];
+    const baseLast = ['Aliyev', 'Mammadov', 'Huseynov', 'Karimov', 'Hasanov', 'Ismayilov', 'Babayev', 'Safarov'];
+    const isFemale = Math.random() < 0.42;
+    const pool = isFemale ? femaleFirst : maleFirst;
+    const f = pool[Math.floor(Math.random() * pool.length)];
+    const rawL = baseLast[Math.floor(Math.random() * baseLast.length)];
+    const l = isFemale ? (rawL + 'a') : rawL;
+    const yr = 1994 + Math.floor(Math.random() * 14);
+    const mo = String(1 + Math.floor(Math.random() * 12)).padStart(2, '0');
+    const dy = String(1 + Math.floor(Math.random() * 28)).padStart(2, '0');
+    const pwChars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*';
+    let pw = '';
+    const arr = new Uint8Array(14);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+    else for (let i = 0; i < 14; i++) arr[i] = Math.floor(Math.random() * 256);
+    arr.forEach(b => { pw += pwChars[b % pwChars.length]; });
+
+    const uas = [
+      'Mozilla/5.0 (Linux; Android 14; SM-S928B) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36',
+      'Mozilla/5.0 (Linux; Android 13; Pixel 8) AppleWebKit/537.36 Chrome/125.0 Mobile Safari/537.36',
+      'Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0'
+    ];
+    state.identity = {
+      name: `${f} ${l}`,
+      user: `${f.toLowerCase()}_${l.toLowerCase().slice(0, 4)}${10 + Math.floor(Math.random() * 89)}`,
+      birth: `${dy}.${mo}.${yr}`,
+      pass: pw,
+      ua: uas[Math.floor(Math.random() * uas.length)]
+    };
+    renderIdentity();
+    sfx('gen');
+  }
+
+  function renderIdentity() {
+    if (!state.identity) return;
+    const id = state.identity;
+    const rows = [
+      [t('idName'), id.name],
+      [t('idUser'), id.user],
+      [t('idBirth'), id.birth],
+      [t('idPass'), id.pass],
+      [t('idUA'), id.ua]
+    ];
+    document.getElementById('id-grid').innerHTML = rows.map(([k, v]) => `
+      <div class="id-row" data-copy-text="${escapeHtml(v)}" >
+        <span class="id-k">${escapeHtml(k)}</span>
+        <span class="id-v">${escapeHtml(v)}</span>
+      </div>`).join('');
+    const fill = document.getElementById('pw-strength');
+    fill.style.width = '94%';
+    fill.style.background = 'var(--accent)';
+  }
+
+  function copyAllIdentity() {
+    if (!state.identity) return;
+    const id = state.identity;
+    const txt = `Name: ${id.name}\nUser: ${id.user}\nEmail: ${state.activeAccount ? state.activeAccount.address : ''}\nBirth: ${id.birth}\nPass: ${id.pass}`;
+    copyText(txt, t('toastCopy'));
+  }
+
+  /* Crypto / Encoding Lab */
+  async function runCrypto(mode) {
+    const inp = document.getElementById('crypto-in').value || '';
+    const out = document.getElementById('crypto-out');
+    if (!inp) { out.textContent = '—'; return; }
+    try {
+      if (mode === 'b64e') {
+        const bytes = new TextEncoder().encode(inp);
+        let bin = '';
+        bytes.forEach(b => bin += String.fromCharCode(b));
+        out.textContent = btoa(bin);
+      } else if (mode === 'b64d') {
+        const bin = atob(inp.trim());
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        out.textContent = new TextDecoder().decode(bytes);
+      } else if (mode === 'sha256') {
+        if (window.crypto && crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(inp));
+          out.textContent = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        } else {
+          out.textContent = 'WebCrypto unavailable in this WebView context.';
+        }
+      }
+      sfx('tap');
+    } catch (e) {
+      sfx('error');
+      out.textContent = 'ERROR // Invalid input';
+    }
+  }
+
+  /* ==================== TAB NAVIGATION & SWIPE ==================== */
+  const track = document.getElementById('track');
+  const indicator = document.getElementById('nav-indicator');
+
+  function goTab(index) {
+    index = Math.max(0, Math.min(3, index));
+    if (index !== state.currentTab) {
+      sfx('tab');
+      haptic(8);
+    }
+    state.currentTab = index;
+    track.style.transform = `translateX(${-index * 25}%)`;
+    indicator.style.transform = `translateX(${index * 100}%)`;
+    document.querySelectorAll('.nav-btn').forEach((btn, i) => btn.classList.toggle('active', i === index));
+  }
+
+  // Smooth horizontal swipe gesture on viewport
+  const viewport = document.getElementById('viewport');
+  let startX = 0, startY = 0, curX = 0, dragging = false, isHoriz = null;
+  viewport.addEventListener('touchstart', (e) => {
+    if (e.target.closest('input, select, .parallax-stage')) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    curX = startX;
+    dragging = true;
+    isHoriz = null;
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', (e) => {
+    if (!dragging) return;
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    if (isHoriz === null) {
+      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+        isHoriz = Math.abs(dx) > Math.abs(dy);
+        if (isHoriz) track.classList.add('dragging');
+      }
+    }
+    if (isHoriz) {
+      curX = e.touches[0].clientX;
+      const w = viewport.clientWidth || 1;
+      const pct = (-state.currentTab * 25) + (dx / w) * 25;
+      track.style.transform = `translateX(${Math.max(-78, Math.min(3, pct))}%)`;
+    }
+  }, { passive: true });
+
+  viewport.addEventListener('touchend', () => {
+    if (!dragging) return;
+    dragging = false;
+    track.classList.remove('dragging');
+    if (isHoriz) {
+      const dx = curX - startX;
+      if (dx < -55 && state.currentTab < 3) goTab(state.currentTab + 1);
+      else if (dx > 55 && state.currentTab > 0) goTab(state.currentTab - 1);
+      else goTab(state.currentTab);
+    }
+    isHoriz = null;
+  }, { passive: true });
+
+  /* ==================== 3D PARALLAX (POINTER + GYROSCOPE) ==================== */
+  const vaultCard = document.getElementById('vault-card');
+  const vaultGlare = document.getElementById('vault-glare');
+  const orb1 = document.getElementById('orb1');
+  const orb2 = document.getElementById('orb2');
+
+  let targetRX = 0, targetRY = 0, curRX = 0, curRY = 0;
+  let glareX = 50, glareY = 50, bgShiftX = 0, bgShiftY = 0;
+
+  function resetTilt() {
+    targetRX = 0; targetRY = 0; glareX = 50; glareY = 50;
+    bgShiftX = 0; bgShiftY = 0;
+  }
+
+  const pStage = document.getElementById('parallax-stage');
+  pStage.addEventListener('pointermove', (e) => {
+    if (!state.prefs.parallax) return;
+    const r = vaultCard.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / r.width) * 2 - 1; // -1..1
+    const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+    targetRY = Math.max(-1, Math.min(1, nx)) * 12;
+    targetRX = Math.max(-1, Math.min(1, -ny)) * 10;
+    glareX = Math.max(0, Math.min(100, (nx + 1) * 50));
+    glareY = Math.max(0, Math.min(100, (ny + 1) * 50));
+    bgShiftX = -nx * 14;
+    bgShiftY = -ny * 14;
+  });
+
+  pStage.addEventListener('pointerleave', resetTilt);
+  pStage.addEventListener('pointerup', resetTilt);
+
+  // Android Gyroscope tilt support
+  window.addEventListener('deviceorientation', (e) => {
+    if (!state.prefs.parallax) return;
+    if (e.beta === null || e.gamma === null) return;
+    const gx = Math.max(-25, Math.min(25, e.gamma)) / 25;
+    const gy = Math.max(-25, Math.min(25, e.beta - 38)) / 25;
+    targetRY = gx * 11;
+    targetRX = -gy * 9;
+    glareX = 50 + gx * 36;
+    glareY = 50 + gy * 36;
+    bgShiftX = -gx * 16;
+    bgShiftY = -gy * 16;
+  }, true);
+
+  function animateParallax() {
+    curRX += (targetRX - curRX) * 0.12;
+    curRY += (targetRY - curRY) * 0.12;
+    vaultCard.style.transform = `rotateX(${curRX.toFixed(2)}deg) rotateY(${curRY.toFixed(2)}deg)`;
+    vaultGlare.style.background = `radial-gradient(circle at ${glareX.toFixed(1)}% ${glareY.toFixed(1)}%, rgba(var(--accent-rgb), 0.18), rgba(255,255,255,0.05) 28%, transparent 62%)`;
+    orb1.style.transform = `translate(${bgShiftX * 0.9}px, ${bgShiftY * 0.9}px)`;
+    orb2.style.transform = `translate(${-bgShiftX * 0.7}px, ${-bgShiftY * 0.7}px)`;
+    requestAnimationFrame(animateParallax);
+  }
+
+  /* ==================== SUBTLE HACKER GRID & NODE CANVAS ==================== */
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let cw = 0, ch = 0, nodes = [];
+
+  function resizeCanvas() {
+    cw = canvas.width = window.innerWidth;
+    ch = canvas.height = window.innerHeight;
+    const count = Math.min(34, Math.floor((cw * ch) / 26000));
+    nodes = Array.from({ length: count }, () => ({
+      x: Math.random() * cw,
+      y: Math.random() * ch,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      r: 1 + Math.random() * 1.4
+    }));
+  }
+
+  function accentRgb() {
+    return state.prefs.theme === 'amber' ? '255,176,32' : state.prefs.theme === 'violet' ? '167,139,250' : '0,255,163';
+  }
+
+  function drawCanvas() {
+    ctx.clearRect(0, 0, cw, ch);
+    const rgb = accentRgb();
+
+    // Subtle parallax tactical grid
+    const step = 44;
+    const ox = ((bgShiftX * 0.6) % step + step) % step;
+    const oy = ((bgShiftY * 0.6) % step + step) % step;
+    ctx.strokeStyle = `rgba(${rgb}, 0.045)`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = ox - step; x < cw + step; x += step) {
+      ctx.moveTo(x, 0); ctx.lineTo(x, ch);
+    }
+    for (let y = oy - step; y < ch + step; y += step) {
+      ctx.moveTo(0, y); ctx.lineTo(cw, y);
+    }
+    ctx.stroke();
+
+    // Minimal connected nodes
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      a.x += a.vx; a.y += a.vy;
+      if (a.x < 0 || a.x > cw) a.vx *= -1;
+      if (a.y < 0 || a.y > ch) a.vy *= -1;
+
+      const ax = a.x + bgShiftX * 0.45;
+      const ay = a.y + bgShiftY * 0.45;
+      ctx.fillStyle = `rgba(${rgb}, 0.35)`;
+      ctx.beginPath();
+      ctx.arc(ax, ay, a.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const bx = b.x + bgShiftX * 0.45;
+        const by = b.y + bgShiftY * 0.45;
+        const d = Math.hypot(ax - bx, ay - by);
+        if (d < 105) {
+          ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / 105) * 0.14})`;
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(drawCanvas);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  /* ==================== TIMERS (TTL + AUTO-POLL) ==================== */
+  function extendTTL() {
+    state.ttlRemaining = Math.min(state.ttlRemaining + 600, 3600);
+    state.ttlTotal = Math.max(state.ttlTotal, state.ttlRemaining);
+    sfx('tap');
+    haptic(8);
+    showToast(t('toastExtended'));
+    renderTTL();
+  }
+
+  function renderTTL() {
+    const mins = String(Math.floor(state.ttlRemaining / 60)).padStart(2, '0');
+    const secs = String(state.ttlRemaining % 60).padStart(2, '0');
+    document.getElementById('ttl-text').textContent = `${mins}:${secs}`;
+    const frac = Math.max(0, state.ttlRemaining / Math.max(1, state.ttlTotal));
+    const circle = document.getElementById('ttl-circle');
+    circle.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - frac));
+    circle.style.stroke = state.ttlRemaining < 60 ? 'var(--danger)' : state.ttlRemaining < 180 ? 'var(--secondary)' : 'var(--accent)';
+  }
+
+  setInterval(() => {
+    // TTL Countdown
+    if (state.ttlRemaining > 0) {
+      state.ttlRemaining--;
+      renderTTL();
+      if (state.ttlRemaining === 0) {
+        burnAddress();
+      }
+    }
+
+    // Radar poll countdown (only active in live API mode)
+    const sub = document.getElementById('radar-sub');
+    const bar = document.getElementById('radar-progress');
+    const isLiveNow = state.activeAccount && state.activeAccount.mode === 'live' && state.liveAvailable;
+    if (state.prefs.pollSec === 0) {
+      sub.textContent = t('radarManual');
+      bar.style.width = '0%';
+    } else if (!isLiveNow) {
+      sub.textContent = t('radarOfflineIdle');
+      bar.style.width = '0%';
+    } else {
+      state.pollCounter--;
+      if (state.pollCounter <= 0) {
+        state.pollCounter = state.prefs.pollSec;
+        checkInbox(false);
+      }
+      sub.textContent = `${t('radarNext')} ${state.pollCounter}s`;
+      const p = ((state.prefs.pollSec - state.pollCounter) / state.prefs.pollSec) * 100;
+      bar.style.width = `${p}%`;
+    }
+  }, 1000);
+
+  /* ==================== BOOT SEQUENCE ==================== */
+  async function boot() {
+    loadState();
+    resizeCanvas();
+    drawCanvas();
+    animateParallax();
+
+    // Apply prefs
+    setTheme(state.prefs.theme);
+    document.getElementById('chk-live-api').checked = !!state.prefs.liveApi;
+    document.getElementById('chk-parallax').checked = !!state.prefs.parallax;
+    document.getElementById('chk-sound').checked = !!state.prefs.sound;
+    if (!SOUND_PROFILES[state.prefs.soundProfile]) state.prefs.soundProfile = 'tactile';
+    document.querySelectorAll('[data-snd-btn]').forEach(b => {
+      b.classList.toggle('active', b.dataset.sndBtn === state.prefs.soundProfile);
+    });
+    const sndExtra = document.getElementById('sound-extra');
+    if (sndExtra) sndExtra.style.opacity = state.prefs.sound ? '1' : '0.45';
+    document.getElementById('chk-vibrate').checked = !!state.prefs.vibrate;
+    document.getElementById('chk-scanlines').checked = !!state.prefs.scanlines;
+    document.body.classList.toggle('no-scanlines', !state.prefs.scanlines);
+    document.getElementById('poll-interval').value = String(state.prefs.pollSec);
+    state.pollCounter = state.prefs.pollSec || 10;
+
+    generateIdentity();
+    setLanguage(state.prefs.lang);
+    renderTTL();
+
+    // Animated terminal splash
+    const bar = document.getElementById('boot-bar');
+    const log = document.getElementById('boot-log');
+    const steps = [
+      [25, 'INIT_ENCLAVE // OK'],
+      [55, 'LOADING_CIPHER_MODULES...'],
+      [82, 'SYNC_MAIL_GATEWAY...'],
+      [100, 'VAULT_READY // 0x01']
+    ];
+    for (const [pct, msg] of steps) {
+      bar.style.width = pct + '%';
+      log.textContent = msg;
+      await new Promise(r => setTimeout(r, 170));
+    }
+
+    document.getElementById('session-id').textContent = 'SID: ' + hexId(4);
+
+    if (state.activeAccount && state.activeAccount.address) {
+      populateDomains();
+      scrambleText(document.getElementById('email-display'), state.activeAccount.address);
+      if (state.activeAccount.mode === 'live' && state.prefs.liveApi) {
+        fetchDomains().then(() => checkInbox(false));
+      } else {
+        updateStatusUI();
+      }
+    } else {
+      await generateNewAddress(null, null, true);
+    }
+
+    renderInbox();
+    renderHistory();
+    renderLatestSlot();
+
+    document.getElementById('boot-screen').classList.add('hidden');
+  }
+
+  /* ==================== EXPOSE GLOBALS FOR HTML HANDLERS ==================== */
+  Object.assign(window, {
+    setLanguage, setTheme, togglePref, setSoundProfile, previewSfx, goTab, copyText, t,
+    copyCurrentEmail, generateNewAddress, burnAddress, toggleCustomDrawer, applyCustomAddress,
+    extendTTL, simulateEmail, manualRefresh, setInboxFilter, renderInbox, clearInbox,
+    openMail, closeMailModal, backdropClose, setModalView, copyModalOTP, copyMailBody, deleteCurrentMail,
+    copyLatestOTP, restoreHistory, tagHistory, deleteHistory, wipeHistory, exportVault, triggerImport, importVault,
+    toggleLivePref, toggleConnectionMode, updatePollInterval, pingApi,
+    generateIdentity, copyAllIdentity, runCrypto
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
